@@ -1,0 +1,55 @@
+Du schaust "nur kurz" aufs Handy und verlierst eine Stunde mit Reels oder Shorts? Momentum ist ein App-Blocker für Apps und soziale Medien, der dir hilft, deine Bildschirmzeit zu senken, endloses Scrollen zu stoppen und deinen Fokus zurückzugewinnen. Momentum ist kostenlos, ohne Werbung und funktioniert ohne Konto.
+
+REELS UND SHORTS BLOCKIEREN, OHNE DIE GANZE APP ZU SPERREN
+• Blockiere nur Instagram Reels, YouTube Shorts oder andere Bereiche und nutze Nachrichten und den Rest der App weiter.
+• Nur-Kommunikation-Modus: Nachrichten erlaubt, Feeds, Storys und Reels blockiert.
+• Website-Blocker für unterstützte Browser.
+
+APPS MIT ZEITLIMITS BLOCKIEREN
+• Lege für jede App oder jedes soziale Netzwerk ein Tageslimit fest. Ist es erreicht, blockiert Momentum die App.
+• Zeitplan-Sperre: Wähle Tage und Uhrzeiten, zum Beispiel zum Lernen, Arbeiten oder Schlafen.
+• Regeln nach Ort oder WLAN: Blockiere Ablenkungen in der Schule, im Büro oder zu Hause.
+• Digitales Fasten: strenge Limits während deiner Arbeitszeit.
+• Nuklear-Modus: die stärkste Sperre. Einmal aktiviert, lässt sie sich bis zum Ende des Zeitraums nicht abschalten.
+• Passwortschutz und Notfall-Entsperrung, damit du deine Regeln nicht in einem schwachen Moment ausschaltest.
+• Schwebender Timer, der über anderen Apps sichtbar bleibt.
+
+FOKUS-MODUS UND POMODORO-TIMER
+• Fokus-Sitzungen mit Pomodoro-Timer (25/5) oder eigener Dauer.
+• Tages- und Wochenziele, Challenges und Serien.
+• Verdiene TimeCoins für jede fokussierte Minute.
+• Schontage schützen deine Serie, wenn ein Tag schwierig wird.
+
+MINIMALISTISCHER LAUNCHER
+• Ersetze deinen Startbildschirm durch eine schlichte Oberfläche mit dem Nötigsten: Telefon, Nachrichten und Kontakte.
+• Weniger bunte Icons, weniger Versuchung: Digital Detox oder "Dumbphone", ohne das Handy zu wechseln.
+
+BILDSCHIRMZEIT-STATISTIKEN
+• Sieh, wie viel Zeit du in jeder App verbringst, welche Apps du am meisten nutzt und wie du dich Woche für Woche entwickelst.
+• Wochenrückblick im Vergleich zur Vorwoche und Erinnerungen, wenn du über deinem Durchschnitt liegst.
+
+MEIN LEBEN IN WOCHEN (MEMENTO MORI)
+• Sieh dein Leben in Wochen: Jedes Kästchen ist eine gelebte oder noch kommende Woche.
+• Widgets für den Startbildschirm: Leben in Wochen, Jahresfortschritt und motivierende Zitate.
+• Erstelle ein Hintergrundbild mit deinem Leben in Wochen.
+
+IDEAL, UM
+• Handysucht und Social-Media-Sucht zu überwinden.
+• ohne Ablenkung zu lernen oder zu arbeiten.
+• besser zu schlafen, ohne nächtliches Scrollen.
+• gesunde digitale Gewohnheiten aufzubauen und mehr Zeit für das Wichtige zu haben.
+
+NUTZUNG DER ACCESSIBILITYSERVICE-API (BEDIENUNGSHILFEN-DIENST)
+Momentum nutzt die AccessibilityService-API von Android für seine Sperrfunktionen:
+• Um zu erkennen, welche App du öffnest, damit deine Zeitlimits und Sperren sofort greifen.
+• Um Bereiche in Apps zu erkennen, die du festlegst, etwa Reels oder Shorts, damit nur dieser Teil blockiert wird.
+• Um die Webadresse zu lesen, die unterstützte Browser anzeigen, damit die Websites auf deiner Liste blockiert werden.
+Wenn eine Regel zutrifft, zeigt Momentum den Sperrbildschirm oder kehrt zum Startbildschirm zurück. Es führt keine anderen Aktionen in deinem Namen aus.
+Der Dienst wird nur aktiv, wenn du dem Hinweis in der App zustimmst und ihn in den Android-Einstellungen einschaltest. Du kannst ihn jederzeit unter Einstellungen > Bedienungshilfen deaktivieren. Was er liest, wird sofort auf deinem Handy ausgewertet: Momentum speichert es nicht, sendet es an keinen Server und gibt es nicht an Dritte weiter. Momentum ist kein Bedienungshilfen-Werkzeug für Menschen mit Behinderung.
+
+DATENSCHUTZ
+Deine Sperrregeln und das, was der Bedienungshilfen-Dienst liest, bleiben auf deinem Handy. Du kannst Momentum ohne Konto nutzen.
+
+Momentum ist nicht mit Instagram, YouTube, TikTok oder anderen Apps verbunden, die du damit blockieren kannst.
+
+Lade Momentum herunter, blockiere die Apps, die dir Zeit stehlen, und hol dir deinen Fokus zurück.

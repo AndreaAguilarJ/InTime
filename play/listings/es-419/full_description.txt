@@ -1,0 +1,55 @@
+¿Abres el celular «solo un momento» y se te va una hora en Reels o Shorts? Momentum es un bloqueador de apps y de redes sociales que te ayuda a reducir tu tiempo de pantalla, dejar el scroll infinito y recuperar la concentración. Es gratis, no tiene anuncios y funciona sin crear cuenta.
+
+BLOQUEA REELS Y SHORTS SIN BLOQUEAR TODA LA APP
+• Bloquea solo los Reels de Instagram, los Shorts de YouTube u otras secciones, y sigue usando los mensajes y el resto de la app.
+• Modo solo comunicación: permite mensajes y bloquea feeds, historias y reels.
+• Bloqueo de sitios web en los navegadores compatibles.
+
+BLOQUEAR APPS CON LÍMITES DE TIEMPO
+• Pon un límite diario a cada app o red social y Momentum la bloquea cuando lo alcanzas.
+• Bloqueo por horario: elige días y horas, por ejemplo para estudiar, trabajar o dormir.
+• Reglas por lugar o por Wi-Fi: bloquea distracciones en la escuela, la oficina o en casa.
+• Ayuno digital: límites estrictos durante tu horario de trabajo.
+• Modo nuclear: el bloqueo más fuerte; una vez activado no se puede quitar hasta que termine el periodo.
+• Protección con contraseña y desbloqueo de emergencia, para que no desactives tus reglas en un momento de tentación.
+• Temporizador flotante visible sobre las demás apps.
+
+MODO ENFOQUE Y POMODORO
+• Sesiones de enfoque con temporizador Pomodoro (25/5) o duraciones a tu medida.
+• Metas diarias y semanales, desafíos y rachas.
+• Gana TimeCoins por cada minuto enfocado.
+• Días de gracia para proteger tu racha cuando un día se te complica.
+
+LAUNCHER MINIMALISTA
+• Cambia tu pantalla de inicio por una interfaz simple con solo lo esencial: teléfono, mensajes y contactos.
+• Menos iconos de colores, menos tentaciones: ideal para un detox digital o un «dumbphone» sin cambiar de teléfono.
+
+ESTADÍSTICAS DE TIEMPO DE PANTALLA
+• Mira cuánto tiempo pasas en cada app, tus apps más usadas y tu evolución por semana.
+• Resumen semanal comparado con la semana anterior y recordatorios cuando pasas de tu media.
+
+MI VIDA EN SEMANAS (MEMENTO MORI)
+• Visualiza tu vida en semanas: cada cuadro es una semana vivida o por vivir.
+• Widgets para la pantalla de inicio: vida en semanas, progreso del año y frases motivadoras.
+• Crea un fondo de pantalla con tu vida en semanas.
+
+IDEAL PARA
+• Dejar la adicción al celular y a las redes sociales.
+• Estudiar o trabajar sin distracciones.
+• Dormir mejor sin scroll nocturno.
+• Crear hábitos digitales sanos y tener más tiempo para lo que importa.
+
+USO DE LA API ACCESSIBILITYSERVICE (SERVICIO DE ACCESIBILIDAD)
+Momentum usa la API AccessibilityService de Android para sus funciones de bloqueo:
+• Detectar qué app abres, para aplicar tus límites de tiempo y bloqueos en el momento.
+• Reconocer secciones dentro de las apps que tú configuras, como Reels o Shorts, para bloquear solo esa parte.
+• Leer la dirección web que muestran los navegadores compatibles, para bloquear los sitios de tu lista.
+Cuando una regla coincide, Momentum muestra la pantalla de bloqueo o vuelve a la pantalla de inicio. No realiza ninguna otra acción en tu nombre.
+El servicio solo se activa si lo aceptas en el aviso que muestra la app y lo enciendes en los ajustes de Android, y puedes desactivarlo cuando quieras en Ajustes > Accesibilidad. Lo que lee se analiza en tu teléfono en el momento: Momentum no lo guarda, no lo envía a ningún servidor y no lo comparte con terceros. Momentum no es una herramienta de accesibilidad para personas con discapacidad.
+
+PRIVACIDAD
+Tus reglas de bloqueo y lo que lee el servicio de accesibilidad se quedan en tu teléfono. Puedes usar Momentum sin crear cuenta.
+
+Momentum no está afiliado a Instagram, YouTube, TikTok ni a ninguna otra de las apps que te permite bloquear.
+
+Descarga Momentum, bloquea las apps que te roban tiempo y recupera tu enfoque.

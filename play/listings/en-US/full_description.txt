@@ -1,0 +1,55 @@
+Do you open your phone "for a second" and lose an hour to Reels or Shorts? Momentum is an app blocker and social media blocker that helps you cut your screen time, stop doomscrolling and get your focus back. It is free, has no ads and works without an account.
+
+BLOCK REELS AND SHORTS WITHOUT BLOCKING THE WHOLE APP
+• Block only Instagram Reels, YouTube Shorts or other sections, and keep using messages and the rest of the app.
+• Communication-only mode: allows messages and blocks feeds, stories and reels.
+• Website blocker for supported browsers.
+
+BLOCK APPS WITH TIME LIMITS
+• Set a daily time limit for each app or social network, and Momentum blocks it when you reach it.
+• Schedule blocking: pick days and hours, for example to study, work or sleep.
+• Location and Wi-Fi rules: block distractions at school, at the office or at home.
+• Digital fasting: strict limits during your working hours.
+• Nuclear mode: the strongest block; once it is on, it cannot be turned off until the period ends.
+• Password protection and emergency unlock, so you do not switch off your rules in a moment of temptation.
+• Floating timer that stays visible over other apps.
+
+FOCUS MODE AND POMODORO TIMER
+• Focus sessions with a Pomodoro timer (25/5) or your own durations.
+• Daily and weekly goals, challenges and streaks.
+• Earn TimeCoins for every focused minute.
+• Grace days protect your streak when a day gets hard.
+
+MINIMALIST LAUNCHER
+• Replace your home screen with a simple interface that keeps only the essentials: phone, messages and contacts.
+• Fewer colorful icons, fewer temptations: a digital detox or "dumbphone" without changing phones.
+
+SCREEN TIME STATS
+• See how long you spend in each app, your most used apps and your progress week by week.
+• Weekly summary compared with the week before, and reminders when you go over your average.
+
+MY LIFE IN WEEKS (MEMENTO MORI)
+• See your life in weeks: each square is a week lived or still ahead.
+• Home screen widgets: life in weeks, year progress and motivational quotes.
+• Create a wallpaper with your life in weeks.
+
+GREAT FOR
+• Breaking phone addiction and social media addiction.
+• Studying or working without distractions.
+• Sleeping better without late-night scrolling.
+• Building healthy digital habits and having more time for what matters.
+
+USE OF THE ACCESSIBILITYSERVICE API
+Momentum uses the Android AccessibilityService API for its blocking features:
+• To detect which app you open, so it can apply your time limits and blocks right away.
+• To recognize sections inside apps that you choose, such as Reels or Shorts, so it blocks only that part.
+• To read the web address shown by supported browsers, so it blocks the sites on your list.
+When a rule matches, Momentum shows the block screen or returns to the home screen. It takes no other action on your behalf.
+The service only turns on if you accept the notice shown in the app and enable it in Android settings, and you can turn it off at any time in Settings > Accessibility. What it reads is checked on your phone in the moment: Momentum does not store it, does not send it to any server and does not share it with third parties. Momentum is not an accessibility tool for people with disabilities.
+
+PRIVACY
+Your blocking rules and what the accessibility service reads stay on your phone. You can use Momentum without creating an account.
+
+Momentum is not affiliated with Instagram, YouTube, TikTok or any other app it lets you block.
+
+Download Momentum, block the apps that steal your time and get your focus back.

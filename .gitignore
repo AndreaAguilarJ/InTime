@@ -103,3 +103,6 @@ java_pid18504.hprof
 .zed/
 opencode.json
 skills-lock.json
+
+# Capturas y registros de Playwright MCP
+.playwright-mcp/
