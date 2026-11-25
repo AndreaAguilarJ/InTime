@@ -10,7 +10,7 @@ BLOQUER DES APPLIS AVEC DES LIMITES DE TEMPS
 • Blocage programmé : choisissez les jours et les heures, par exemple pour étudier, travailler ou dormir.
 • Règles par lieu ou par Wi-Fi : bloquez les distractions à l'école, au bureau ou à la maison.
 • Jeûne numérique : des limites strictes pendant vos heures de travail.
-• Mode nucléaire : le blocage le plus fort, impossible à désactiver avant la fin de la période.
+• Mode nucléaire : blocage max. de 1 à 3 mois ; l'annuler plus tôt exige une longue attente, app ouverte.
 • Mot de passe et déblocage d'urgence, pour ne pas céder à la tentation.
 • Minuteur flottant visible au-dessus des autres applis.
 

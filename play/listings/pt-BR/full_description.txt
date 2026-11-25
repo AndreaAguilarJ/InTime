@@ -10,7 +10,7 @@ BLOQUEAR APPS COM LIMITE DE TEMPO
 • Bloqueio por horário: escolha dias e horas, por exemplo para estudar, trabalhar ou dormir.
 • Regras por local ou por Wi-Fi: bloqueie distrações na escola, no trabalho ou em casa.
 • Jejum digital: limites rígidos durante o seu horário de trabalho.
-• Modo nuclear: o bloqueio mais forte; depois de ativado, não dá para desligar até o período acabar.
+• Modo nuclear: o bloqueio mais forte, de 1 a 3 meses; para desligar antes do prazo é preciso esperar muito tempo com o app aberto.
 • Proteção por senha e desbloqueio de emergência, para você não desativar suas regras num momento de tentação.
 • Cronômetro flutuante visível sobre os outros apps.
 

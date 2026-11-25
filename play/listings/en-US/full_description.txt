@@ -10,7 +10,7 @@ BLOCK APPS WITH TIME LIMITS
 • Schedule blocking: pick days and hours, for example to study, work or sleep.
 • Location and Wi-Fi rules: block distractions at school, at the office or at home.
 • Digital fasting: strict limits during your working hours.
-• Nuclear mode: the strongest block; once it is on, it cannot be turned off until the period ends.
+• Nuclear mode: the strongest block, for 1 to 3 months; turning it off early means keeping the app open for a long wait.
 • Password protection and emergency unlock, so you do not switch off your rules in a moment of temptation.
 • Floating timer that stays visible over other apps.
 

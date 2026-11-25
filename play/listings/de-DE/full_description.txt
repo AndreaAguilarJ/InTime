@@ -10,7 +10,7 @@ APPS MIT ZEITLIMITS BLOCKIEREN
 • Zeitplan-Sperre: Wähle Tage und Uhrzeiten, zum Beispiel zum Lernen, Arbeiten oder Schlafen.
 • Regeln nach Ort oder WLAN: Blockiere Ablenkungen in der Schule, im Büro oder zu Hause.
 • Digitales Fasten: strenge Limits während deiner Arbeitszeit.
-• Nuklear-Modus: die stärkste Sperre. Einmal aktiviert, lässt sie sich bis zum Ende des Zeitraums nicht abschalten.
+• Nuklear-Modus: stärkste Sperre, 1 bis 3 Monate; früher beenden braucht lange Wartezeit.
 • Passwortschutz und Notfall-Entsperrung, damit du deine Regeln nicht in einem schwachen Moment ausschaltest.
 • Schwebender Timer, der über anderen Apps sichtbar bleibt.
 
