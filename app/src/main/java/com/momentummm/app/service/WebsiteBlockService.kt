@@ -73,13 +73,15 @@ class WebsiteBlockService : AccessibilityService() {
 
         // CRÍTICO: Throttle para evitar ANR por spam de eventos (TYPE_WINDOW_CONTENT_CHANGED se dispara cientos de veces/segundo durante scroll)
         //
-        // BUG CORREGIDO: los eventos que caían dentro de la ventana se
-        // descartaban sin más. Si el navegador terminaba de cargar la página
-        // en esos 300 ms (lo normal: llega una ráfaga y luego silencio), el
-        // estado final nunca se revisaba y el sitio bloqueado se quedaba
-        // abierto. Visto en un Pixel 10 Pro XL al grabar el video para Play:
-        // reddit.com abrió sin bloquearse. Ahora se programa UNA revisión al
-        // final de la ventana.
+        // Los eventos que caían dentro de la ventana se descartaban sin más:
+        // si el último de una ráfaga llegaba en esos 300 ms, el estado final
+        // de la página no se revisaba. Ahora se programa UNA revisión al final
+        // de la ventana.
+        //
+        // Nota para quien pruebe esto: `uiautomator dump` y cualquier
+        // UiAutomation conectada PAUSAN los demás servicios de accesibilidad.
+        // Si una prueba lee la pantalla en bucle mientras espera el bloqueo,
+        // el bloqueo se retrasa por la prueba, no por este servicio.
         val currentTime = System.currentTimeMillis()
         val elapsed = currentTime - lastEventTime
         if (elapsed < EVENT_THROTTLE_MS) {
@@ -125,8 +127,9 @@ class WebsiteBlockService : AccessibilityService() {
             return
         }
         
+        val browserPackage = rootNode.packageName.toString()
         val url = try {
-            extractUrl(rootNode)
+            extractUrl(rootNode, browserPackage)
         } catch (e: Exception) {
             null
         } finally {
@@ -165,31 +168,48 @@ class WebsiteBlockService : AccessibilityService() {
         }
     }
 
-    private fun extractUrl(node: AccessibilityNodeInfo?, depth: Int = 0): String? {
-        // Límite de profundidad para evitar StackOverflow en árboles muy profundos
-        if (node == null || depth > 15) return null
+    /**
+     * Dirección que muestra la barra del navegador, o null. Ver [BrowserUrlBar]:
+     * primero se busca la barra por su id exacto y, si el navegador cambió de
+     * id, se recorre el árbol aceptando solo ids propios del navegador y sin
+     * entrar en el contenido de la página.
+     */
+    private fun extractUrl(root: AccessibilityNodeInfo, browserPackage: String): String? {
+        for (id in BrowserUrlBar.knownIds[browserPackage].orEmpty()) {
+            val found = try {
+                root.findAccessibilityNodeInfosByViewId(id)
+            } catch (e: Exception) {
+                emptyList()
+            }
+            val text = found.firstNotNullOfOrNull { node ->
+                node.text?.toString()?.takeIf { it.isNotBlank() }
+            }
+            found.forEach { try { it.recycle() } catch (_: Exception) {} }
+            if (text != null) return text
+        }
+        return findUrlBarText(root, browserPackage, 0)
+    }
 
+    private fun findUrlBarText(node: AccessibilityNodeInfo, browserPackage: String, depth: Int): String? {
+        // Límite de profundidad para evitar StackOverflow en árboles muy profundos
+        if (depth > 25) return null
         try {
-            // Intentar obtener la URL de la barra de direcciones
-            if (node.viewIdResourceName?.contains("url_bar") == true ||
-                node.viewIdResourceName?.contains("address") == true ||
-                node.viewIdResourceName?.contains("search") == true) {
-                node.text?.toString()?.let { return it }
+            // El contenido de la página no es la barra de direcciones: no se lee.
+            if (node.className?.toString() == "android.webkit.WebView") return null
+
+            if (BrowserUrlBar.isUrlBarId(node.viewIdResourceName, browserPackage)) {
+                node.text?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
             }
 
-            // Buscar recursivamente en los nodos hijos con límite de profundidad
             for (i in 0 until node.childCount) {
-                val child = node.getChild(i)
-                if (child != null) {
-                    val url = extractUrl(child, depth + 1)
-                    child.recycle() // CRÍTICO: Reciclar el nodo hijo para evitar memory leak
-                    if (url != null) return url
-                }
+                val child = node.getChild(i) ?: continue
+                val url = findUrlBarText(child, browserPackage, depth + 1)
+                try { child.recycle() } catch (_: Exception) {} // CRÍTICO: evitar memory leak
+                if (url != null) return url
             }
         } catch (e: Exception) {
             // Ignorar excepciones de nodos inválidos
         }
-
         return null
     }
 

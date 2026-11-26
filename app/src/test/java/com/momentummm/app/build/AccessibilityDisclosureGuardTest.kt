@@ -139,9 +139,8 @@ class AccessibilityDisclosureGuardTest {
 
     /**
      * El aviso promete que el servicio web solo lee la barra de direcciones de
-     * los navegadores. Y en el Pixel de pruebas reddit.com abrió sin
-     * bloquearse porque el último evento de la carga caía dentro de la
-     * ventana de 300 ms y se descartaba.
+     * los navegadores. Y un evento que caía dentro de la ventana de 300 ms se
+     * descartaba sin revisar después el estado final de la página.
      */
     @Test
     fun `el bloqueo web solo lee navegadores y no pierde el ultimo evento`() {
@@ -150,6 +149,15 @@ class AccessibilityDisclosureGuardTest {
         assertTrue(
             "checkUrlAndBlock debe salir antes de leer nada si la ventana activa no es un navegador",
             check.contains("rootNode.packageName?.toString() !in browserPackages")
+        )
+        val walk = body(src, "private fun findUrlBarText(")
+        assertTrue(
+            "El recorrido no puede entrar en el contenido de la página",
+            walk.substringBefore("for (i in").contains("\"android.webkit.WebView\") return null")
+        )
+        assertTrue(
+            "Solo cuentan ids propios del navegador",
+            walk.contains("BrowserUrlBar.isUrlBarId(") && !Regex("""contains\("search"\)""").containsMatchIn(src)
         )
         val onEvent = body(src, "override fun onAccessibilityEvent(")
         val throttled = onEvent.substringAfter("if (elapsed < EVENT_THROTTLE_MS) {").substringBefore("return")
