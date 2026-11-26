@@ -65,24 +65,59 @@ class WebsiteBlockService : AccessibilityService() {
         // Solo procesar eventos de navegadores
         if (!browserPackages.contains(packageName)) return
         
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> Unit
+            else -> return // Ignorar otros eventos
+        }
+
         // CRÍTICO: Throttle para evitar ANR por spam de eventos (TYPE_WINDOW_CONTENT_CHANGED se dispara cientos de veces/segundo durante scroll)
+        //
+        // BUG CORREGIDO: los eventos que caían dentro de la ventana se
+        // descartaban sin más. Si el navegador terminaba de cargar la página
+        // en esos 300 ms (lo normal: llega una ráfaga y luego silencio), el
+        // estado final nunca se revisaba y el sitio bloqueado se quedaba
+        // abierto. Visto en un Pixel 10 Pro XL al grabar el video para Play:
+        // reddit.com abrió sin bloquearse. Ahora se programa UNA revisión al
+        // final de la ventana.
         val currentTime = System.currentTimeMillis()
-        if (currentTime - lastEventTime < EVENT_THROTTLE_MS) {
+        val elapsed = currentTime - lastEventTime
+        if (elapsed < EVENT_THROTTLE_MS) {
+            if (!trailingCheckPending) {
+                trailingCheckPending = true
+                mainHandler.postDelayed(trailingCheck, EVENT_THROTTLE_MS - elapsed)
+            }
             return
         }
         lastEventTime = currentTime
-
-        when (event.eventType) {
-            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                checkUrlAndBlock()
-            }
-            else -> {} // Ignorar otros eventos
+        checkUrlAndBlock()
+        // Al cambiar de ventana, rootInActiveWindow puede seguir siendo la app
+        // anterior durante unos milisegundos: se revisa otra vez al final.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !trailingCheckPending) {
+            trailingCheckPending = true
+            mainHandler.postDelayed(trailingCheck, EVENT_THROTTLE_MS)
         }
+    }
+
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var trailingCheckPending = false
+    private val trailingCheck = Runnable {
+        trailingCheckPending = false
+        lastEventTime = System.currentTimeMillis()
+        checkUrlAndBlock()
     }
 
     private fun checkUrlAndBlock() {
         val rootNode = rootInActiveWindow ?: return
+
+        // Solo se lee la barra de direcciones de un navegador compatible. La
+        // ventana activa puede ser otra app (por ejemplo, la revisión final
+        // llega cuando la persona ya cambió de app), y en ese caso no se lee
+        // nada: es lo que promete el aviso destacado.
+        if (rootNode.packageName?.toString() !in browserPackages) {
+            try { rootNode.recycle() } catch (_: Exception) {}
+            return
+        }
         
         // Verificar si el repositorio está inicializado antes de procesar
         if (!::websiteBlockRepository.isInitialized) {
@@ -186,6 +221,7 @@ class WebsiteBlockService : AccessibilityService() {
 
     override fun onDestroy() {
         com.momentummm.app.accessibility.RunningAccessibilityServices.unregister(this)
+        mainHandler.removeCallbacks(trailingCheck)
         super.onDestroy()
         serviceScope.cancel()
     }

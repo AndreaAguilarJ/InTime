@@ -137,6 +137,28 @@ class AccessibilityDisclosureGuardTest {
         }
     }
 
+    /**
+     * El aviso promete que el servicio web solo lee la barra de direcciones de
+     * los navegadores. Y en el Pixel de pruebas reddit.com abrió sin
+     * bloquearse porque el último evento de la carga caía dentro de la
+     * ventana de 300 ms y se descartaba.
+     */
+    @Test
+    fun `el bloqueo web solo lee navegadores y no pierde el ultimo evento`() {
+        val src = source("WebsiteBlockService.kt")
+        val check = body(src, "private fun checkUrlAndBlock(").substringBefore("extractUrl(")
+        assertTrue(
+            "checkUrlAndBlock debe salir antes de leer nada si la ventana activa no es un navegador",
+            check.contains("rootNode.packageName?.toString() !in browserPackages")
+        )
+        val onEvent = body(src, "override fun onAccessibilityEvent(")
+        val throttled = onEvent.substringAfter("if (elapsed < EVENT_THROTTLE_MS) {").substringBefore("return")
+        assertTrue(
+            "Un evento dentro de la ventana debe programar una revisión al final",
+            throttled.contains("postDelayed(trailingCheck")
+        )
+    }
+
     @Test
     fun `ningun servicio apunta a una pantalla de ajustes que no existe`() {
         val manifest = File(appDir, "src/main/AndroidManifest.xml").readText()

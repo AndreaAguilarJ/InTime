@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
@@ -122,6 +123,8 @@ fun AccessibilityStatusCard(
     val broken = status.hasBrokenBlocks
     val accent = if (broken) MaterialTheme.momentum.warning else MaterialTheme.colorScheme.primary
     MomentumCard(modifier = modifier.fillMaxWidth()) {
+        // MomentumCard no pone margen interior: cada tarjeta de Hoy lo añade.
+        Column(modifier = Modifier.padding(MomentumDesign.Spacing.cozy)) {
         Row(verticalAlignment = Alignment.Top) {
             IconTile(
                 icon = if (broken) Icons.Filled.WarningAmber else Icons.Filled.Block,
@@ -182,6 +185,7 @@ fun AccessibilityStatusCard(
                     )
                 )
             }
+        }
         }
     }
 }
