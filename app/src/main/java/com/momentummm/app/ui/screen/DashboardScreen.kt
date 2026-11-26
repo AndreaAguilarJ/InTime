@@ -34,7 +34,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.momentummm.app.ui.disclosure.AccessibilityConsentStore
+import com.momentummm.app.ui.disclosure.AccessibilityDisclosureDialog
+import com.momentummm.app.ui.disclosure.AccessibilityStatusCard
+import com.momentummm.app.ui.disclosure.rememberAccessibilityStatus
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,6 +92,42 @@ fun DashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Servicios de accesibilidad: tarjeta de estado y aviso destacado.
+    val a11y = rememberAccessibilityStatus()
+    val a11yScope = rememberCoroutineScope()
+    var showA11yDisclosure by remember { mutableStateOf(false) }
+    var showA11yConsent by remember { mutableStateOf(false) }
+    var a11yConsentAsked by rememberSaveable { mutableStateOf(false) }
+    val refreshA11ySoon: () -> Unit = {
+        a11y.refresh()
+        // disableSelf() tarda un momento en reflejarse en los ajustes.
+        a11yScope.launch {
+            kotlinx.coroutines.delay(700)
+            a11y.refresh()
+        }
+    }
+    LaunchedEffect(a11y.status.consentMissing) {
+        if (a11y.status.consentMissing && !a11yConsentAsked) {
+            a11yConsentAsked = true
+            showA11yConsent = true
+        }
+    }
+    if (showA11yDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = {
+            showA11yDisclosure = false
+            refreshA11ySoon()
+        })
+    }
+    if (showA11yConsent) {
+        AccessibilityDisclosureDialog(
+            alreadyEnabled = true,
+            onDismiss = {
+                showA11yConsent = false
+                refreshA11ySoon()
+            }
+        )
+    }
 
     LaunchedEffect(Unit) {
         val hasPermission = com.momentummm.app.util.PermissionUtils.hasUsageStatsPermission(context)
@@ -137,6 +182,19 @@ fun DashboardScreen(
                         com.momentummm.app.util.PermissionUtils.openUsageStatsSettings(context)
                     }
                 )
+            }
+
+            if (a11y.status.showCard) {
+                item {
+                    AccessibilityStatusCard(
+                        status = a11y.status,
+                        onOpenDisclosure = { showA11yDisclosure = true },
+                        onDismissInvite = {
+                            AccessibilityConsentStore.dismissInvite(context)
+                            a11y.refresh()
+                        }
+                    )
+                }
             }
 
             if (uiState.hasUsagePermission && uiState.topApps.isNotEmpty()) {

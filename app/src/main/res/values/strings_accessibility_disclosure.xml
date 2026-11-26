@@ -7,19 +7,48 @@
     cambiar con ellos, en los cinco idiomas.
 -->
 <resources>
-    <string name="a11y_disclosure_title">Uso del servicio de accesibilidad</string>
-    <string name="a11y_disclosure_intro">Momentum usa la API AccessibilityService de Android para bloquear las apps, las secciones dentro de las apps (como Reels o Shorts) y los sitios web que tú eliges, en el momento en que los abres.</string>
+    <string name="a11y_disclosure_title">Aviso sobre el servicio de accesibilidad</string>
+    <string name="a11y_disclosure_intro">Momentum usa la API AccessibilityService de Android (el servicio de accesibilidad) para bloquear, en el momento en que los abres, las apps, las secciones dentro de las apps (como Reels o Shorts) y los sitios web que tú eliges.</string>
     <string name="a11y_disclosure_reads_title">Qué datos lee</string>
-    <string name="a11y_disclosure_reads_app">Qué app está abierta en la pantalla.</string>
-    <string name="a11y_disclosure_reads_content">El contenido de la pantalla de las apps en las que configuras un bloqueo, para reconocer secciones como Reels o Shorts.</string>
-    <string name="a11y_disclosure_reads_url">La dirección web que muestra la barra de los navegadores compatibles.</string>
-    <string name="a11y_disclosure_use_title">Para qué los usa</string>
-    <string name="a11y_disclosure_use_rules">Solo para compararlos con tus reglas y, si coinciden, mostrar la pantalla de bloqueo o volver a la pantalla de inicio.</string>
+    <string name="a11y_disclosure_reads_app">Qué app está abierta en la pantalla, para aplicar tus límites de tiempo y horarios.</string>
+    <string name="a11y_disclosure_reads_content">El contenido de la pantalla, solo en las apps en las que configuras un bloqueo, para reconocer secciones como Reels o Shorts.</string>
+    <string name="a11y_disclosure_reads_url">La dirección web que muestra la barra de los navegadores compatibles, para reconocer los sitios que bloqueas.</string>
+    <string name="a11y_disclosure_use_title">Para qué los usa y con quién los comparte</string>
+    <string name="a11y_disclosure_use_rules">Solo para compararlos con tus reglas y, si coinciden, mostrar la pantalla de bloqueo o volver atrás.</string>
     <string name="a11y_disclosure_use_private">Se analizan en tu teléfono en el momento. Momentum no guarda lo que ves ni lo que escribes, no lo envía a ningún servidor y no lo comparte con nadie.</string>
+    <string name="a11y_disclosure_use_stats">Solo guarda en tu teléfono un registro de los bloqueos (qué app o sección se bloqueó y cuándo) para tus estadísticas. Ese registro no sale del teléfono.</string>
+    <string name="a11y_disclosure_optional">Es opcional. Si no aceptas, el resto de Momentum funciona igual, pero no podrá bloquear secciones dentro de las apps ni sitios web.</string>
     <string name="a11y_disclosure_control">Puedes desactivarlo cuando quieras en Ajustes de Android &gt; Accesibilidad.</string>
-    <string name="a11y_disclosure_next">Si aceptas, se abrirán los ajustes de accesibilidad de Android para que actives Momentum.</string>
+    <string name="a11y_disclosure_next">Si aceptas, se abrirán los ajustes de accesibilidad de Android. Allí activa «Momentum: bloqueo en apps» y, si quieres bloquear sitios web, «Momentum: bloqueo de sitios web».</string>
+    <string name="a11y_disclosure_next_already">Momentum ya tiene este servicio activado. Si no estás de acuerdo, toca «No, gracias» y Momentum lo apagará.</string>
     <string name="a11y_disclosure_accept">Aceptar y continuar</string>
     <string name="a11y_disclosure_decline">No, gracias</string>
+
+    <!-- Paso del primer inicio. -->
+    <string name="onboarding_a11y_status_in_app">Bloqueo en apps</string>
+    <string name="onboarding_a11y_status_web">Bloqueo de sitios web</string>
+    <string name="onboarding_a11y_partial_hint">Puedes activar el que falta en la misma pantalla de accesibilidad de Android.</string>
+    <string name="onboarding_summary_accessibility">Bloqueo de Reels, Shorts y sitios web</string>
+    <string name="a11y_status_on">Activado</string>
+    <string name="a11y_status_off">Apagado</string>
+    <string name="a11y_open_settings_again">Abrir ajustes de accesibilidad</string>
+
+    <!-- Tarjeta de la pantalla Hoy. -->
+    <string name="dashboard_a11y_invite_title">Bloquea Reels, Shorts y sitios web</string>
+    <string name="dashboard_a11y_invite_desc">Para bloquear secciones de apps y sitios web, Momentum necesita el servicio de accesibilidad. Antes de activarlo te explicamos qué lee.</string>
+    <string name="dashboard_a11y_invite_action">Ver cómo funciona</string>
+    <string name="dashboard_a11y_invite_dismiss">Ahora no</string>
+    <string name="dashboard_a11y_broken_title">Algunos bloqueos no se están aplicando</string>
+    <string name="dashboard_a11y_broken_in_app">Bloqueos dentro de apps: %1$d. Necesitan «Momentum: bloqueo en apps», que está apagado.</string>
+    <string name="dashboard_a11y_broken_web">Sitios web bloqueados: %1$d. Necesitan «Momentum: bloqueo de sitios web», que está apagado.</string>
+    <string name="dashboard_a11y_broken_action">Activar</string>
+
+    <!-- Pantalla de permisos y pantalla de sitios web. -->
+    <string name="permission_in_app_block_title">Bloqueo en apps</string>
+    <string name="permission_in_app_block_desc">Servicio de accesibilidad para bloquear secciones como Reels o Shorts y tapar al instante las apps que agotan su límite.</string>
+    <string name="website_block_service_off_title">El bloqueo de sitios web está apagado</string>
+    <string name="website_block_service_off_desc">Estos sitios no se bloquearán hasta que actives «Momentum: bloqueo de sitios web» en los ajustes de accesibilidad.</string>
+    <string name="website_block_service_off_action">Activar</string>
 
     <!-- Nombre y descripción con los que Android lista cada servicio. -->
     <string name="a11y_service_label_in_app">Momentum: bloqueo en apps</string>

@@ -68,6 +68,8 @@ import com.momentummm.app.MomentumApplication
 import com.momentummm.app.ui.viewmodel.OnboardingViewModel
 import com.momentummm.app.ui.viewmodel.OnboardingViewModelFactory
 import com.momentummm.app.util.PermissionUtils
+import com.momentummm.app.util.BlockingCapabilities
+import com.momentummm.app.ui.disclosure.AccessibilityDisclosureStep
 import com.momentummm.app.ui.theme.*
 
 private enum class OnboardingWizardStep {
@@ -76,6 +78,10 @@ private enum class OnboardingWizardStep {
 	USAGE_STATS,
 	NOTIFICATIONS,
 	OVERLAY,
+	// Aviso destacado del servicio de accesibilidad. Va en el primer inicio
+	// porque Google Play exige que aparezca en el uso normal de la app, no
+	// solo dentro de ajustes (rechazo del 2026-11-25).
+	ACCESSIBILITY,
 	FINISH
 }
 
@@ -120,6 +126,13 @@ fun EnhancedOnboardingScreen(
 		)
 	}
 
+	var hasInAppBlocking by remember {
+		mutableStateOf(BlockingCapabilities.isAccessibilityEnabled(context))
+	}
+	var hasWebsiteBlocking by remember {
+		mutableStateOf(BlockingCapabilities.isWebsiteBlockingEnabled(context))
+	}
+
 	val notificationPermissionLauncher = rememberLauncherForActivityResult(
 		ActivityResultContracts.RequestPermission()
 	) { granted ->
@@ -142,6 +155,8 @@ fun EnhancedOnboardingScreen(
 		val observer = LifecycleEventObserver { _, event ->
 			if (event == Lifecycle.Event.ON_RESUME) {
 				hasUsagePermission = PermissionUtils.hasUsageStatsPermission(context)
+				hasInAppBlocking = BlockingCapabilities.isAccessibilityEnabled(context)
+				hasWebsiteBlocking = BlockingCapabilities.isWebsiteBlockingEnabled(context)
 				hasOverlayPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
 					Settings.canDrawOverlays(context)
 				} else {
@@ -440,7 +455,7 @@ fun EnhancedOnboardingScreen(
 							Text(stringResource(R.string.onboarding_enable))
 						}
 						Button(
-							onClick = { currentStep = OnboardingWizardStep.FINISH.ordinal },
+							onClick = { currentStep = OnboardingWizardStep.ACCESSIBILITY.ordinal },
 							modifier = Modifier
 								.weight(1f)
 								.height(52.dp),
@@ -452,6 +467,14 @@ fun EnhancedOnboardingScreen(
 						}
 					}
 				}
+			}
+			OnboardingWizardStep.ACCESSIBILITY -> {
+				AccessibilityDisclosureStep(
+					inAppEnabled = hasInAppBlocking,
+					webEnabled = hasWebsiteBlocking,
+					onContinue = { currentStep = OnboardingWizardStep.FINISH.ordinal },
+					modifier = Modifier.fillMaxWidth()
+				)
 			}
 			OnboardingWizardStep.FINISH -> {
 				StepContainerEnhanced(
@@ -482,6 +505,10 @@ fun EnhancedOnboardingScreen(
 							PermissionSummaryRow(stringResource(R.string.onboarding_summary_usage), hasUsagePermission)
 							PermissionSummaryRow(stringResource(R.string.onboarding_summary_notifications), hasNotificationPermission)
 							PermissionSummaryRow(stringResource(R.string.onboarding_summary_overlay), hasOverlayPermission)
+							PermissionSummaryRow(
+								stringResource(R.string.onboarding_summary_accessibility),
+								hasInAppBlocking || hasWebsiteBlocking
+							)
 						}
 					}
 					

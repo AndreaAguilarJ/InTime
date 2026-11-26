@@ -1,20 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_disclosure_title">Nutzung des Bedienungshilfen-Dienstes</string>
-    <string name="a11y_disclosure_intro">Momentum nutzt die AccessibilityService-API von Android, um die Apps, die Bereiche innerhalb von Apps (wie Reels oder Shorts) und die Websites zu blockieren, die du auswählst, sobald du sie öffnest.</string>
+    <string name="a11y_disclosure_title">Hinweis zum Bedienungshilfen-Dienst</string>
+    <string name="a11y_disclosure_intro">Momentum nutzt die AccessibilityService-API von Android (den Bedienungshilfen-Dienst), um die Apps, die Bereiche in Apps (zum Beispiel Reels oder Shorts) und die Websites, die du auswählst, in dem Moment zu sperren, in dem du sie öffnest.</string>
     <string name="a11y_disclosure_reads_title">Welche Daten gelesen werden</string>
-    <string name="a11y_disclosure_reads_app">Welche App auf dem Bildschirm geöffnet ist.</string>
-    <string name="a11y_disclosure_reads_content">Der Bildschirminhalt der Apps, für die du eine Sperre einrichtest, um Bereiche wie Reels oder Shorts zu erkennen.</string>
-    <string name="a11y_disclosure_reads_url">Die Webadresse in der Adressleiste unterstützter Browser.</string>
-    <string name="a11y_disclosure_use_title">Wofür sie genutzt werden</string>
-    <string name="a11y_disclosure_use_rules">Nur, um sie mit deinen Regeln zu vergleichen und bei einer Übereinstimmung den Sperrbildschirm zu zeigen oder zum Startbildschirm zurückzukehren.</string>
-    <string name="a11y_disclosure_use_private">Sie werden sofort auf deinem Handy ausgewertet. Momentum speichert nicht, was du siehst oder eingibst, sendet es an keinen Server und teilt es mit niemandem.</string>
-    <string name="a11y_disclosure_control">Du kannst den Dienst jederzeit unter Android-Einstellungen &gt; Bedienungshilfen deaktivieren.</string>
-    <string name="a11y_disclosure_next">Wenn du zustimmst, öffnen sich die Bedienungshilfen-Einstellungen von Android, damit du Momentum aktivieren kannst.</string>
+    <string name="a11y_disclosure_reads_app">Welche App auf dem Bildschirm geöffnet ist, um deine Zeitlimits und Zeitpläne anzuwenden.</string>
+    <string name="a11y_disclosure_reads_content">Der Bildschirminhalt, nur in den Apps, für die du eine Sperre einrichtest, um Bereiche wie Reels oder Shorts zu erkennen.</string>
+    <string name="a11y_disclosure_reads_url">Die Webadresse in der Adressleiste unterstützter Browser, um die Websites zu erkennen, die du sperrst.</string>
+    <string name="a11y_disclosure_use_title">Wofür sie genutzt werden und mit wem sie geteilt werden</string>
+    <string name="a11y_disclosure_use_rules">Nur, um sie mit deinen Regeln zu vergleichen und bei einer Übereinstimmung den Sperrbildschirm zu zeigen oder zurückzugehen.</string>
+    <string name="a11y_disclosure_use_private">Sie werden sofort auf deinem Handy ausgewertet. Momentum speichert nicht, was du siehst oder tippst, sendet es an keinen Server und teilt es mit niemandem.</string>
+    <string name="a11y_disclosure_use_stats">Momentum speichert auf deinem Handy nur ein Protokoll der Sperren (welche App oder welcher Bereich wann gesperrt wurde) für deine Statistiken. Dieses Protokoll verlässt das Handy nie.</string>
+    <string name="a11y_disclosure_optional">Das ist freiwillig. Wenn du ablehnst, funktioniert der Rest von Momentum genauso, aber es kann keine Bereiche in Apps und keine Websites sperren.</string>
+    <string name="a11y_disclosure_control">Du kannst ihn jederzeit in den Android-Einstellungen &gt; Bedienungshilfen ausschalten.</string>
+    <string name="a11y_disclosure_next">Wenn du zustimmst, öffnen sich die Bedienungshilfen-Einstellungen von Android. Schalte dort „Momentum: Sperren in Apps“ ein und, wenn du Websites sperren willst, „Momentum: Websites sperren“.</string>
+    <string name="a11y_disclosure_next_already">Dieser Dienst von Momentum ist schon eingeschaltet. Wenn du nicht einverstanden bist, tippe auf „Nein, danke“ und Momentum schaltet ihn aus.</string>
     <string name="a11y_disclosure_accept">Zustimmen und weiter</string>
     <string name="a11y_disclosure_decline">Nein, danke</string>
 
+    <string name="onboarding_a11y_status_in_app">Sperren in Apps</string>
+    <string name="onboarding_a11y_status_web">Websites sperren</string>
+    <string name="onboarding_a11y_partial_hint">Den fehlenden Dienst kannst du auf demselben Bedienungshilfen-Bildschirm von Android einschalten.</string>
+    <string name="onboarding_summary_accessibility">Reels, Shorts und Websites sperren</string>
+    <string name="a11y_status_on">An</string>
+    <string name="a11y_status_off">Aus</string>
+    <string name="a11y_open_settings_again">Bedienungshilfen-Einstellungen öffnen</string>
+
+    <string name="dashboard_a11y_invite_title">Sperre Reels, Shorts und Websites</string>
+    <string name="dashboard_a11y_invite_desc">Um Bereiche in Apps und Websites zu sperren, braucht Momentum den Bedienungshilfen-Dienst. Bevor du ihn einschaltest, erklären wir dir, was er liest.</string>
+    <string name="dashboard_a11y_invite_action">So funktioniert es</string>
+    <string name="dashboard_a11y_invite_dismiss">Jetzt nicht</string>
+    <string name="dashboard_a11y_broken_title">Einige Sperren werden nicht angewendet</string>
+    <string name="dashboard_a11y_broken_in_app">Sperren in Apps: %1$d. Sie brauchen „Momentum: Sperren in Apps“, das ausgeschaltet ist.</string>
+    <string name="dashboard_a11y_broken_web">Gesperrte Websites: %1$d. Sie brauchen „Momentum: Websites sperren“, das ausgeschaltet ist.</string>
+    <string name="dashboard_a11y_broken_action">Einschalten</string>
+
+    <string name="permission_in_app_block_title">Sperren in Apps</string>
+    <string name="permission_in_app_block_desc">Bedienungshilfen-Dienst, der Bereiche wie Reels oder Shorts sperrt und Apps sofort abdeckt, die ihr Limit erreicht haben.</string>
+    <string name="website_block_service_off_title">Websites sperren ist ausgeschaltet</string>
+    <string name="website_block_service_off_desc">Diese Websites werden erst gesperrt, wenn du „Momentum: Websites sperren“ in den Bedienungshilfen-Einstellungen einschaltest.</string>
+    <string name="website_block_service_off_action">Einschalten</string>
+
     <string name="a11y_service_label_in_app">Momentum: Sperren in Apps</string>
     <string name="a11y_service_label_web">Momentum: Websites sperren</string>
-    <string name="a11y_service_description_in_app">Erkennt, welche App du geöffnet hast, und in den Apps, die du einrichtest, Bereiche wie Reels oder Shorts, um deine Limits und Sperren anzuwenden. Alles wird auf deinem Handy ausgewertet: Momentum speichert und teilt nicht, was du siehst oder eingibst.</string>
+    <string name="a11y_service_description_in_app">Erkennt, welche App geöffnet ist, und in den Apps, die du einrichtest, Bereiche wie Reels oder Shorts, um deine Limits und Sperren anzuwenden. Alles wird auf deinem Handy ausgewertet: Momentum speichert oder teilt nicht, was du siehst oder tippst.</string>
 </resources>

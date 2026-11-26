@@ -229,7 +229,7 @@
     <string name="tutorial_finish">Start!</string>
 
     <!-- Website Blocking -->
-    <string name="website_block_service_description">Service to block distracting websites in browsers. Momentum needs this permission to detect when you access blocked sites and help you stay focused.</string>
+    <string name="website_block_service_description">Reads the web address in the address bar of supported browsers to block the sites you choose. Everything is analysed on your phone: Momentum does not store or share your browsing history.</string>
     <string name="website_blocked_title">Site Blocked</string>
     <string name="website_blocked_message">This site is blocked to help you stay focused</string>
     <string name="enable_accessibility_service">Enable accessibility service</string>

@@ -37,6 +37,9 @@ fun PermissionsSettingsScreen(
     val hasOverlayPermission = remember { mutableStateOf(checkOverlayPermission(context)) }
     val hasNotificationPermission = remember { mutableStateOf(checkNotificationPermission(context)) }
     val hasAccessibilityPermission = remember { mutableStateOf(checkAccessibilityPermission(context)) }
+    val hasWebBlockPermission = remember {
+        mutableStateOf(com.momentummm.app.util.BlockingCapabilities.isWebsiteBlockingEnabled(context))
+    }
     val isDefaultLauncher = remember { mutableStateOf(checkIsDefaultLauncher(context)) }
 
     // Google Play exige el aviso destacado antes de abrir los ajustes de
@@ -60,6 +63,8 @@ fun PermissionsSettingsScreen(
                 hasOverlayPermission.value = checkOverlayPermission(context)
                 hasNotificationPermission.value = checkNotificationPermission(context)
                 hasAccessibilityPermission.value = checkAccessibilityPermission(context)
+                hasWebBlockPermission.value =
+                    com.momentummm.app.util.BlockingCapabilities.isWebsiteBlockingEnabled(context)
                 isDefaultLauncher.value = checkIsDefaultLauncher(context)
             }
         }
@@ -174,13 +179,27 @@ fun PermissionsSettingsScreen(
                 )
             }
 
-            // 4. Servicio de Accesibilidad - Bloqueo de Sitios Web
+            // 4. Servicios de accesibilidad. Son DOS y Android los activa por
+            // separado. Antes había una sola fila «Bloqueo de sitios web» que
+            // comprobaba el servicio de apps, así que salía como concedida
+            // aunque el bloqueo de sitios web estuviera apagado.
+            item {
+                PermissionCard(
+                    title = stringResource(R.string.permission_in_app_block_title),
+                    description = stringResource(R.string.permission_in_app_block_desc),
+                    icon = Icons.Default.Security,
+                    isGranted = hasAccessibilityPermission.value,
+                    onClick = {
+                        showAccessibilityDisclosure = true
+                    }
+                )
+            }
             item {
                 PermissionCard(
                     title = stringResource(R.string.permission_web_block_title),
                     description = stringResource(R.string.permission_web_block_desc),
-                    icon = Icons.Default.Security,
-                    isGranted = hasAccessibilityPermission.value,
+                    icon = Icons.Default.Language,
+                    isGranted = hasWebBlockPermission.value,
                     onClick = {
                         showAccessibilityDisclosure = true
                     }

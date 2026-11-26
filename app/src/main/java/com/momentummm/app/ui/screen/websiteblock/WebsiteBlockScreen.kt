@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.remember
+import com.momentummm.app.ui.disclosure.AccessibilityDisclosureDialog
+import com.momentummm.app.util.BlockingCapabilities
 import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +46,28 @@ fun WebsiteBlockScreen(
     var showCategoryDialog by remember { mutableStateOf(false) }
     var selectedBlockForDelete by remember { mutableStateOf<WebsiteBlock?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // El bloqueo de sitios web depende de su propio servicio de accesibilidad,
+    // «Momentum: bloqueo de sitios web». Esta pantalla nunca lo comprobaba: se
+    // podían añadir sitios con el servicio apagado y no se bloqueaba nada.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var webServiceOn by remember {
+        mutableStateOf(BlockingCapabilities.isWebsiteBlockingEnabled(context))
+    }
+    var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+    if (showAccessibilityDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showAccessibilityDisclosure = false })
+    }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                webServiceOn = BlockingCapabilities.isWebsiteBlockingEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     // Show error message
     uiState.error?.let { error ->
@@ -98,6 +122,12 @@ fun WebsiteBlockScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (!webServiceOn) {
+                item {
+                    WebsiteServiceOffCard(onEnable = { showAccessibilityDisclosure = true })
+                }
+            }
+
             // Stats Card
             item {
                 WebsiteBlockStatsCard(stats = uiState.stats)
@@ -249,6 +279,40 @@ private fun StatItem(label: String, value: String, icon: ImageVector) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/** Aviso de que el servicio de sitios web está apagado; «Activar» abre el aviso destacado. */
+@Composable
+private fun WebsiteServiceOffCard(onEnable: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Filled.WarningAmber, contentDescription = null)
+                Column {
+                    Text(
+                        text = stringResource(R.string.website_block_service_off_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.website_block_service_off_desc),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onEnable, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.website_block_service_off_action))
+            }
+        }
     }
 }
 

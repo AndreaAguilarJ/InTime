@@ -51,22 +51,105 @@ class AccessibilityDisclosureGuardTest {
 
     @Test
     fun `el aviso abre los ajustes solo desde el boton de aceptar`() {
-        val dialog = mainSources.walkTopDown().first { it.name == DIALOG_FILE }.readText()
+        val dialog = source(DIALOG_FILE)
         assertTrue(
             "openAccessibilitySettings debe ser privada para que nadie salte el aviso",
-            dialog.contains("private fun openAccessibilitySettings")
+            dialog.contains("private fun openAccessibilitySettings(")
         )
+        assertTrue("accept debe ser privada", dialog.contains("private fun accept("))
+
+        // 1. Solo accept() abre los ajustes, y además guarda el consentimiento.
+        val opens = Regex("""openAccessibilitySettings\(context\)""").findAll(dialog).count()
+        assertEquals("openAccessibilitySettings se llama en un solo sitio", 1, opens)
+        val accept = body(dialog, "private fun accept(")
+        assertTrue("Solo accept() abre los ajustes", accept.contains("openAccessibilitySettings(context)"))
+        assertTrue("accept() debe guardar el consentimiento", accept.contains("recordAccepted"))
+
+        // 2. Solo el botón «Aceptar» llama a accept().
+        val accepts = Regex("""accept\(context, """).findAll(dialog).count()
+        assertEquals("accept() se llama en un solo sitio", 1, accepts)
+        assertTrue(
+            "Solo AcceptDisclosureButton puede llamar a accept()",
+            body(dialog, "private fun AcceptDisclosureButton(").contains("accept(context, ")
+        )
+
+        // 3. «No, gracias» nunca abre los ajustes ni da el consentimiento.
+        listOf("private fun DeclineDisclosureButton(", "private fun decline(").forEach { signature ->
+            val decline = body(dialog, signature)
+            assertTrue("$signature no puede abrir los ajustes", !decline.contains("openAccessibilitySettings("))
+            assertTrue("$signature no puede aceptar", !decline.contains("accept(context, "))
+        }
+
+        // 4. En el diálogo, «Aceptar» es el botón de confirmar y «No, gracias» el de cerrar.
         val confirm = dialog.substringAfter("confirmButton").substringBefore("dismissButton")
-        assertTrue(
-            "Solo «Aceptar y continuar» puede abrir los ajustes",
-            confirm.contains("openAccessibilitySettings(context)")
+        val dismiss = dialog.substringAfter("dismissButton").substringBefore("\n}")
+        assertTrue(confirm.contains("AcceptDisclosureButton("))
+        assertTrue(dismiss.contains("DeclineDisclosureButton(") && !dismiss.contains("AcceptDisclosureButton("))
+    }
+
+    /**
+     * Rechazo del 2026-11-25: el aviso solo estaba dentro de tres pantallas de
+     * ajustes y la política exige que aparezca en el uso normal de la app.
+     */
+    @Test
+    fun `el aviso es un paso del primer inicio antes del final`() {
+        val onboarding = source(ONBOARDING_FILE)
+        val steps = onboarding.substringAfter("enum class OnboardingWizardStep {").substringBefore("}")
+            .lines().map { it.substringBefore("//").trim().trimEnd(',') }.filter { it.isNotEmpty() }
+        assertTrue("Falta el paso ACCESSIBILITY: $steps", "ACCESSIBILITY" in steps)
+        assertEquals(
+            "ACCESSIBILITY debe ir justo antes de FINISH: $steps",
+            steps.indexOf("FINISH") - 1,
+            steps.indexOf("ACCESSIBILITY")
         )
-        val rest = dialog.substringBefore("confirmButton") +
-            dialog.substringAfter("dismissButton").substringBefore("private fun openAccessibilitySettings")
         assertTrue(
-            "Cerrar o rechazar el aviso no puede abrir los ajustes",
-            !rest.contains("openAccessibilitySettings(context)")
+            "El paso debe pintar el aviso completo",
+            onboarding.substringAfter("OnboardingWizardStep.ACCESSIBILITY ->").contains("AccessibilityDisclosureStep(")
         )
+        // Nadie puede saltar del paso de superposición al final sin pasar por el aviso.
+        val toFinish = Regex("""currentStep = OnboardingWizardStep\.FINISH\.ordinal""").findAll(onboarding).count()
+        assertEquals("Solo el paso del aviso puede llevar a FINISH", 1, toFinish)
+        assertTrue(
+            onboarding.substringAfter("OnboardingWizardStep.ACCESSIBILITY ->")
+                .substringBefore("OnboardingWizardStep.FINISH ->")
+                .contains("currentStep = OnboardingWizardStep.FINISH.ordinal")
+        )
+    }
+
+    @Test
+    fun `la pantalla Hoy permite volver a abrir el aviso`() {
+        val dashboard = source("DashboardScreen.kt")
+        assertTrue(dashboard.contains("AccessibilityStatusCard("))
+        assertTrue(dashboard.contains("AccessibilityDisclosureDialog("))
+        assertTrue(
+            "Hoy debe pedir el consentimiento si un servicio ya estaba activo sin él",
+            dashboard.contains("alreadyEnabled = true")
+        )
+    }
+
+    @Test
+    fun `el bloqueo de sitios web comprueba su propio servicio`() {
+        listOf("WebsiteBlockScreen.kt", "PermissionsSettingsScreen.kt").forEach { name ->
+            assertTrue(
+                "$name debe comprobar WebsiteBlockService, no el servicio de apps",
+                source(name).contains("isWebsiteBlockingEnabled(")
+            )
+        }
+    }
+
+    @Test
+    fun `ningun servicio apunta a una pantalla de ajustes que no existe`() {
+        val manifest = File(appDir, "src/main/AndroidManifest.xml").readText()
+        listOf("accessibility_service_config.xml", "website_block_accessibility_service.xml").forEach { name ->
+            val config = File(res, "xml/$name").readText()
+            Regex("""android:settingsActivity="([^"]*)"""").find(config)?.groupValues?.get(1)?.let { activity ->
+                val short = activity.removePrefix("com.momentummm.app")
+                assertTrue(
+                    "$name apunta a $activity, que no es una Activity del manifiesto",
+                    activity.isNotBlank() && Regex("""<activity\s+android:name="(\Q$activity\E|\Q$short\E)"""").containsMatchIn(manifest)
+                )
+            }
+        }
     }
 
     @Test
@@ -100,8 +183,23 @@ class AccessibilityDisclosureGuardTest {
     private fun keysIn(file: File): Set<String> =
         Regex("""<string name="([^"]+)"""").findAll(file.readText()).map { it.groupValues[1] }.toSet()
 
+    private fun source(name: String): String =
+        mainSources.walkTopDown().firstOrNull { it.isFile && it.name == name }?.readText()
+            ?: error("No se encontró $name")
+
+    /** Texto desde [signature] hasta la siguiente declaración de nivel superior. */
+    private fun body(src: String, signature: String): String {
+        val start = src.indexOf(signature)
+        require(start >= 0) { "No se encontró $signature" }
+        val rest = src.substring(start + signature.length)
+        val end = Regex("""\n(@Composable|private fun |fun |internal fun )""").find(rest)?.range?.first
+            ?: rest.length
+        return rest.substring(0, end)
+    }
+
     private companion object {
         const val DIALOG_FILE = "AccessibilityDisclosureDialog.kt"
+        const val ONBOARDING_FILE = "EnhancedOnboardingScreen.kt"
         const val STRINGS_FILE = "strings_accessibility_disclosure.xml"
         val LOCALES = listOf("en", "fr", "de", "pt")
         val REQUIRED_KEYS = setOf(
@@ -112,6 +210,9 @@ class AccessibilityDisclosureGuardTest {
             "a11y_disclosure_reads_url",
             "a11y_disclosure_use_rules",
             "a11y_disclosure_use_private",
+            "a11y_disclosure_use_stats",
+            "a11y_disclosure_optional",
+            "a11y_disclosure_next_already",
             "a11y_disclosure_accept",
             "a11y_disclosure_decline"
         )

@@ -126,7 +126,7 @@
     <string name="tutorial_finish">Los geht’s!</string>
 
     <!-- Website Blocking -->
-    <string name="website_block_service_description">Dienst zum Blockieren ablenkender Websites in Browsern. Momentum benötigt diese Berechtigung, um zu erkennen, wenn du auf blockierte Seiten zugreifst, und dir zu helfen, fokussiert zu bleiben.</string>
+    <string name="website_block_service_description">Liest die Webadresse in der Adressleiste unterstützter Browser, um die Websites zu sperren, die du auswählst. Alles wird auf deinem Handy ausgewertet: Momentum speichert oder teilt deinen Verlauf nicht.</string>
     <string name="website_blocked_title">Website blockiert</string>
     <string name="website_blocked_message">Diese Website ist blockiert, um dir zu helfen, fokussiert zu bleiben</string>
     <string name="enable_accessibility_service">Barrierefreiheitsdienst aktivieren</string>

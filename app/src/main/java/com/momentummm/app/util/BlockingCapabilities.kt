@@ -9,6 +9,7 @@ import android.os.Process
 import android.provider.Settings
 import android.util.Log
 import com.momentummm.app.accessibility.MomentumAccessibilityService
+import com.momentummm.app.service.WebsiteBlockService
 
 /**
  * Responde a dos preguntas de las que depende TODO el bloqueo de apps:
@@ -84,6 +85,21 @@ object BlockingCapabilities {
             context,
             MomentumAccessibilityService::class.java
         )
+
+    /**
+     * true si el servicio «Momentum: bloqueo de sitios web» está activo. Es un
+     * servicio distinto del de apps: Android los lista y los activa por
+     * separado, así que tener uno no implica tener el otro.
+     */
+    fun isWebsiteBlockingEnabled(context: Context): Boolean =
+        AccessibilityUtils.isAccessibilityServiceEnabled(
+            context,
+            WebsiteBlockService::class.java
+        )
+
+    /** true si al menos uno de los dos servicios de accesibilidad está activo. */
+    fun isAnyAccessibilityServiceEnabled(context: Context): Boolean =
+        isAccessibilityEnabled(context) || isWebsiteBlockingEnabled(context)
 
     /**
      * true si existe alguna vía para tapar una app. Sin overlay ni

@@ -54,7 +54,7 @@ class WebsiteBlockService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        // Service connected
+        com.momentummm.app.accessibility.RunningAccessibilityServices.register(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -185,6 +185,7 @@ class WebsiteBlockService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        com.momentummm.app.accessibility.RunningAccessibilityServices.unregister(this)
         super.onDestroy()
         serviceScope.cancel()
     }

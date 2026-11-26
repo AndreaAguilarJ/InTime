@@ -93,6 +93,7 @@ class MomentumAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        RunningAccessibilityServices.register(this)
         Log.i(TAG, "🛡️ MomentumAccessibilityService V2 conectado - Motor de detección multi-señal activo")
     }
 
@@ -704,6 +705,7 @@ class MomentumAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        RunningAccessibilityServices.unregister(this)
         super.onDestroy()
         serviceScope.cancel()
         Log.i(TAG, "Servicio destruido")

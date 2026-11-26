@@ -126,7 +126,7 @@
     <string name="tutorial_finish">Começar!</string>
 
     <!-- Website Blocking -->
-    <string name="website_block_service_description">Serviço para bloquear sites distrativos nos navegadores. O Momentum precisa desta permissão para detectar quando você acessa sites bloqueados e ajudar a manter o foco.</string>
+    <string name="website_block_service_description">Lê o endereço web na barra dos navegadores compatíveis para bloquear os sites que você escolhe. Tudo é analisado no seu celular: o Momentum não guarda nem compartilha seu histórico.</string>
     <string name="website_blocked_title">Site Bloqueado</string>
     <string name="website_blocked_message">Este site está bloqueado para ajudar você a manter o foco</string>
     <string name="enable_accessibility_service">Ativar serviço de acessibilidade</string>
