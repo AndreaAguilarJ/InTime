@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="method_back">Zurück</string>
+    <string name="method_cancel">Abbrechen</string>
+    <string name="method_save">Speichern</string>
+    <string name="method_delete">Löschen</string>
+    <string name="method_next">Weiter</string>
+    <string name="method_loading">Wird geladen…</string>
+    <string name="method_on">An</string>
+    <string name="method_off">Aus</string>
+    <string name="method_minutes_short">%1$d Min.</string>
+    <string name="method_hours_short">%1$d Std.</string>
+    <string name="method_days_short">%1$d Tage</string>
+    <string name="method_weeks_short">%1$d Wo.</string>
+    <string name="method_cd_less">Weniger: %1$s</string>
+    <string name="method_cd_more">Mehr: %1$s</string>
+    <string name="method_credit">Werkzeuge nach den Ideen des Buchs «Indistractable» von Nir Eyal. Texte und Umsetzung stammen von Momentum.</string>
+    <string name="method_settings_subtitle">Was du fühlst, deine Woche, deine Auslöser und deine Pakte</string>
+
+    <string name="method_day_mon">Mo</string>
+    <string name="method_day_tue">Di</string>
+    <string name="method_day_wed">Mi</string>
+    <string name="method_day_thu">Do</string>
+    <string name="method_day_fri">Fr</string>
+    <string name="method_day_sat">Sa</string>
+    <string name="method_day_sun">So</string>
+
+    <string name="method_domain_self">Du</string>
+    <string name="method_domain_relationships">Beziehungen</string>
+    <string name="method_domain_work">Arbeit</string>
+    <string name="method_domain_self_hint">Zum Beispiel: gut schlafen, mich bewegen, lesen, Zeit für mich</string>
+    <string name="method_domain_relationships_hint">Zum Beispiel: für meine Kinder da sein, meine Freunde pflegen</string>
+    <string name="method_domain_work_hint">Zum Beispiel: konzentriert arbeiten, für mein Team da sein</string>
+
+    <string name="method_mode_focus">Fokus</string>
+    <string name="method_mode_people">Mit Menschen</string>
+    <string name="method_mode_rest">Ruhe</string>
+    <string name="method_mode_messages">E-Mail und Nachrichten</string>
+    <string name="method_mode_leisure">Geplante Freizeit</string>
+
+    <string name="method_role_tool">Werkzeug</string>
+    <string name="method_role_aspiration">Vorhaben</string>
+    <string name="method_role_slot">Spielautomat</string>
+
+    <string name="method_feeling_bored">Langeweile</string>
+    <string name="method_feeling_stressed">Stress</string>
+    <string name="method_feeling_lonely">Einsamkeit</string>
+    <string name="method_feeling_tired">Müdigkeit</string>
+    <string name="method_feeling_avoiding">Eine Aufgabe meiden</string>
+    <string name="method_feeling_restless">Unruhe</string>
+    <string name="method_feeling_curious">Neugier</string>
+    <string name="method_feeling_other">Etwas anderes</string>
+    <string name="method_cause_internal">Von innen</string>
+    <string name="method_cause_external">Eine Meldung oder jemand</string>
+    <string name="method_cause_planning">Mein Plan ging nicht auf</string>
+
+    <string name="method_tactic_wait_ten">10 Minuten warten</string>
+    <string name="method_tactic_surf">Den Drang vorbeiziehen lassen</string>
+    <string name="method_tactic_challenge">Der Aufgabe eine Herausforderung geben</string>
+    <string name="method_tactic_silence">Diese Meldung stummschalten</string>
+    <string name="method_tactic_fix_plan">Meine Woche anpassen</string>
+    <string name="method_tactic_kind">Freundlicher mit mir reden</string>
+    <string name="method_tactic_call">Jemanden anrufen</string>
+    <string name="method_tactic_rest">Wirklich ausruhen</string>
+
+    <string name="method_block_reason">Dein Plan: «%1$s» bis %2$s</string>
+    <string name="method_entry_skipped">Nicht geöffnet</string>
+    <string name="method_overlay_why_label">Was dir wichtig ist</string>
+    <string name="method_overlay_why_fallback">Diese Zeit war für etwas anderes gedacht. Schreib dein Warum in Deine Methode, dann erscheint es hier.</string>
+    <string name="method_overlay_feeling_question">Was hast du kurz vor dem Öffnen gefühlt?</string>
+    <string name="method_overlay_feeling_logged">Notiert. Es zu benennen ist schon ein Schritt.</string>
+    <string name="method_overlay_exercise">Eine Ein-Minuten-Übung machen</string>
+
+    <string name="method_pause_offer_title">Du kannst sie öffnen, in 10 Minuten</string>
+    <string name="method_pause_offer_body">Der Drang lässt oft von selbst nach, wenn du ihm etwas Zeit gibst. Willst du danach immer noch, öffne sie ohne schlechtes Gewissen.</string>
+    <string name="method_pause_wait">10 Minuten warten</string>
+    <string name="method_pause_skip">Ich öffne sie nicht</string>
+    <string name="method_pause_waiting_body">Die Pause läuft. Bemerke inzwischen, was du fühlst, ohne darauf zu reagieren.</string>
+    <string name="method_pause_go_home">Zum Startbildschirm</string>
+    <string name="method_pause_ready_title">Die 10 Minuten sind um</string>
+    <string name="method_pause_ready_body">Möchtest du %1$s noch öffnen? Entscheide in Ruhe: Beide Antworten sind in Ordnung.</string>
+    <string name="method_pause_open_now">15 Minuten öffnen</string>
+
+    <string name="method_channel_name">Deine Methode</string>
+    <string name="method_channel_desc">Wochenrückblick, Ritual, Ende der Pause, Pakte und Beginn von Blöcken</string>
+    <string name="method_notif_review_title">Dein Wochenrückblick</string>
+    <string name="method_notif_review_text">Fünfzehn Minuten, um auf deine Woche zu schauen und die nächste anzupassen.</string>
+    <string name="method_notif_ritual_title">Beginne deinen Tag bewusst</string>
+    <string name="method_notif_ritual_text">Lies, wer du sein willst, bevor du irgendetwas anderes anfasst.</string>
+    <string name="method_notif_bedroom_title">Zeit, das Handy draußen zu lassen</string>
+    <string name="method_notif_bedroom_text">Lade es außerhalb des Schlafzimmers. Morgen ist es noch da.</string>
+    <string name="method_notif_pause_title">Deine Pause ist vorbei</string>
+    <string name="method_notif_pause_text">Wenn du %1$s noch öffnen willst, kannst du jetzt. Wenn der Drang weg ist, umso besser.</string>
+    <string name="method_notif_pact_title">Die Frist deines Pakts ist abgelaufen</string>
+    <string name="method_notif_pact_text">Hast du «%1$s» eingehalten? Sag es Momentum und der Person, mit der du es vereinbart hast.</string>
+    <string name="method_notif_block_title">«%1$s» beginnt</string>
+    <string name="method_notif_block_text">Das ist die Zeit, die du dir in deiner Woche reserviert hast.</string>
+
+    <string name="method_hub_title">Deine Methode</string>
+    <string name="method_hub_intro">Vier Schritte der Reihe nach: verstehen, was du fühlst, bevor du dich ablenkst; Zeit für das Wichtige reservieren; unnötige Auslöser entfernen; und mit Pakten im Voraus entscheiden.</string>
+    <string name="method_hub_now_active">Jetzt: %1$s, bis %2$s</string>
+    <string name="method_hub_now_next">Danach: %1$s um %2$s</string>
+    <string name="method_hub_now_empty">Gerade kein Block</string>
+    <plurals name="method_hub_now_protecting">
+        <item quantity="one">Momentum verdeckt %d Spielautomaten-App, bis er endet.</item>
+        <item quantity="other">Momentum verdeckt %d Spielautomaten-Apps, bis er endet.</item>
+    </plurals>
+    <string name="method_hub_now_no_slots">Der Block ist geschützt, aber du hast noch keine App als Spielautomat markiert.</string>
+    <string name="method_hub_now_open">Dieser Block sperrt nichts: Er war in deinem Plan.</string>
+    <string name="method_hub_now_hint">Schütze die nächste Stunde oder plane deine Woche, damit Momentum weiß, was es schützen soll.</string>
+    <string name="method_hub_protect_now">Jetzt schützen</string>
+    <string name="method_hub_end_now">Jetzt beenden</string>
+    <string name="method_hub_log_now">Ablenkung notieren</string>
+
+    <string name="method_protect_title">Zeit schützen</string>
+    <string name="method_protect_body">In dieser Zeit werden die Apps gesperrt, die du als Spielautomaten markiert hast.</string>
+    <string name="method_protect_minutes">Dauer</string>
+    <string name="method_protect_start">Starten</string>
+
+    <string name="method_step1_title">Was du vor der Ablenkung fühlst</string>
+    <string name="method_step1_subtitle">Fast jede Ablenkung ist eine Flucht vor etwas Unangenehmem.</string>
+    <string name="method_step2_title">Zeit für das Wichtige</string>
+    <string name="method_step2_subtitle">Ohne Plan lässt sich nicht sagen, was dich abgelenkt hat.</string>
+    <string name="method_step3_title">Auslöser von außen</string>
+    <string name="method_step3_subtitle">Behalte nur die Meldungen, die dir dienen.</string>
+    <string name="method_step4_title">Pakte mit dir selbst</string>
+    <string name="method_step4_subtitle">Entscheide heute, was du tust, wenn die Versuchung kommt.</string>
+    <string name="method_life_title">In deinem Leben</string>
+    <string name="method_life_subtitle">Mit Familie, Partner, Freunden und bei der Arbeit.</string>
+
+    <string name="method_tool_log">Ablenkungstagebuch</string>
+    <plurals name="method_tool_log_sub">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <string name="method_tool_urge">Den Drang vorbeiziehen lassen</string>
+    <string name="method_tool_urge_sub">Eine geführte Übung von ein paar Minuten</string>
+    <string name="method_tool_pause">10-Minuten-Pause</string>
+    <string name="method_tool_pause_sub">Bevor du einen Spielautomaten öffnest, bittet Momentum dich zu warten</string>
+    <string name="method_tool_pause_needs_slots">Markiere zuerst deine Spielautomaten-Apps beim Aufräumen des Handys</string>
+    <string name="method_tool_pause_needs_overlay">Aktiviere «Über anderen Apps einblenden» unter Berechtigungen, damit die Pause erscheinen kann</string>
+    <string name="method_tool_challenge">Die Aufgabe interessanter machen</string>
+    <string name="method_tool_challenge_sub">Eine Herausforderung, eine Regel oder eine Frage</string>
+    <string name="method_tool_values">Deine Werte und dein Warum</string>
+    <string name="method_tool_values_sub">Wer du in jedem Lebensbereich sein willst</string>
+    <string name="method_tool_week">Deine geplante Woche</string>
+    <plurals name="method_tool_week_sub">
+        <item quantity="one">%d Block</item>
+        <item quantity="other">%d Blöcke</item>
+    </plurals>
+    <string name="method_tool_review">Wochenrückblick</string>
+    <string name="method_tool_review_sub">Fünfzehn Minuten zum Zurückschauen und Anpassen</string>
+    <string name="method_tool_people">Wichtige Menschen</string>
+    <string name="method_tool_people_sub">Wen du sehen willst und wie oft</string>
+    <plurals name="method_tool_people_overdue">
+        <item quantity="one">%d Person wartet auf gemeinsame Zeit</item>
+        <item quantity="other">%d Personen warten auf gemeinsame Zeit</item>
+    </plurals>
+    <string name="method_tool_cleanup">Handy aufräumen</string>
+    <string name="method_tool_cleanup_sub">%1$d von 4 Schritten erledigt</string>
+    <string name="method_tool_notifications">Benachrichtigungen prüfen</string>
+    <plurals name="method_tool_notifications_sub">
+        <item quantity="one">%d App geprüft</item>
+        <item quantity="other">%d Apps geprüft</item>
+    </plurals>
+    <string name="method_tool_sign">Fokus-Schild</string>
+    <string name="method_tool_sign_sub">Damit man dich nicht unterbricht</string>
+    <string name="method_tool_read_later">Später lesen</string>
+    <plurals name="method_tool_read_later_sub">
+        <item quantity="one">%d gespeicherter Link</item>
+        <item quantity="other">%d gespeicherte Links</item>
+    </plurals>
+    <string name="method_tool_pacts">Pakte</string>
+    <string name="method_tool_pacts_sub">Aufwand, Preis und Identität</string>
+    <plurals name="method_tool_pacts_due">
+        <item quantity="one">%d Pakt wartet auf deine Antwort</item>
+        <item quantity="other">%d Pakte warten auf deine Antwort</item>
+    </plurals>
+    <string name="method_tool_ritual">Morgenritual</string>
+    <string name="method_tool_ritual_sub">Dich daran erinnern, wer du sein willst</string>
+    <string name="method_tool_life">Familie, Partner und Arbeit</string>
+    <string name="method_tool_life_sub">Vereinbarungen, gemeinsame Zeit und Abschalten</string>
+    <string name="method_tool_lessons">Lektionen</string>
+    <string name="method_tool_lessons_sub">Sieben kurze Ideen, jede mit ihrem Werkzeug</string>
+
+    <string name="method_today_start">Plane deine Woche</string>
+    <string name="method_today_hint">Entscheide im Voraus, wofür du deine Zeit nutzt, und Momentum schützt sie.</string>
+    <string name="method_today_pact_due">Dein Pakt ist fällig: «%1$s». Hast du ihn eingehalten?</string>
+    <string name="method_today_plan">Planen</string>
+    <string name="method_today_open">Öffnen</string>
+
+    <string name="method_log_title">Ablenkungstagebuch</string>
+    <string name="method_log_intro">Notiere, wann du dich abgelenkt hast und was du kurz davor gefühlt hast. Nach ein paar Tagen siehst du, was dich wirklich antreibt, und genau das lässt sich ändern.</string>
+    <string name="method_log_add">Neuer Eintrag</string>
+    <string name="method_log_sheet_title">Was ist gerade passiert?</string>
+    <string name="method_log_what">Was du statt des Plans getan hast</string>
+    <string name="method_log_what_hint">Zum Beispiel: Instagram geöffnet</string>
+    <string name="method_log_feeling">Was du gefühlt hast</string>
+    <string name="method_log_cause">Woher es kam</string>
+    <string name="method_log_idea">Was du nächstes Mal versuchst</string>
+    <string name="method_log_idea_own">Oder schreib deine eigene Idee</string>
+    <string name="method_log_save">Eintrag speichern</string>
+    <string name="method_log_kind_note">Das ist keine Liste von Fehlern. Sich ablenken ist menschlich; es zu bemerken gibt dir Möglichkeiten.</string>
+    <string name="method_log_week_title">Diese Woche</string>
+    <string name="method_log_week_count">Einträge</string>
+    <string name="method_log_week_top_feeling">Am häufigsten: %1$s (%2$d-mal).</string>
+    <string name="method_log_week_try">Versuch: %1$s.</string>
+    <string name="method_log_empty">Noch keine Einträge. Wenn du dich das nächste Mal abgelenkt ertappst, notiere es sofort: So erinnerst du dich besser an das Gefühl.</string>
+    <string name="method_log_untitled">Ohne Beschreibung</string>
+    <string name="method_log_urge_change">Drang von %1$d auf %2$d</string>
+    <string name="method_log_next_time">Nächstes Mal: %1$s</string>
+
+    <string name="method_urge_title">Den Drang vorbeiziehen lassen</string>
+    <string name="method_urge_step1">Benenne, was du fühlst, und sag, wie stark es ist. Gegen einen Drang zu kämpfen, nährt ihn meist; ihn neugierig zu betrachten, beruhigt ihn meist.</string>
+    <string name="method_urge_strength_before">Stärke des Drangs jetzt: %1$d von 10</string>
+    <string name="method_urge_step2">Wo spürst du ihn im Körper?</string>
+    <string name="method_urge_place_chest">Brust</string>
+    <string name="method_urge_place_stomach">Bauch</string>
+    <string name="method_urge_place_hands">Hände</string>
+    <string name="method_urge_place_head">Kopf</string>
+    <string name="method_urge_place_throat">Hals</string>
+    <string name="method_urge_place_none">Weiß nicht</string>
+    <string name="method_urge_describe">Sag es, als würdest du von außen zusehen: «Ich spüre etwas im Bereich %1$s und will zum Handy greifen».</string>
+    <string name="method_urge_step3">Atme langsam und beobachte, wie der Drang steigt und fällt, wie eine Welle. Du musst nichts damit tun.</string>
+    <string name="method_urge_stream">Wenn es hilft, stell dir jeden Gedanken als Blatt vor, das in einen Fluss fällt und davontreibt.</string>
+    <string name="method_urge_inhale">Einatmen</string>
+    <string name="method_urge_exhale">Ausatmen</string>
+    <string name="method_urge_breath_count">Atemzug %1$d von %2$d</string>
+    <string name="method_urge_skip_breathing">Ich bin bereit</string>
+    <string name="method_urge_step4">Wie stark ist er jetzt?</string>
+    <string name="method_urge_strength_after">Stärke des Drangs jetzt: %1$d von 10</string>
+    <string name="method_urge_result_down">Er ist von %1$d auf %2$d gesunken. Du hast ihn vorbeiziehen lassen.</string>
+    <string name="method_urge_result_same">Er ist gleich geblieben, und das ist in Ordnung. Du kannst noch 10 Minuten warten, bevor du entscheidest.</string>
+    <string name="method_urge_result_up">Er ist gestiegen. Das kommt vor. Gönn dir eine Pause und versuch es später noch einmal, ohne dich zu verurteilen.</string>
+    <string name="method_urge_save">Speichern und beenden</string>
+    <string name="method_urge_history">Deine letzten Male</string>
+    <string name="method_urge_entry_label">Übung zum Drang</string>
+
+    <string name="method_challenge_title">Die Aufgabe interessanter machen</string>
+    <string name="method_challenge_intro">Wenn eine Aufgabe langweilt, helfen weder Belohnung noch Flucht. Was hilft: genauer hinschauen und ihr eine Herausforderung, eine Spielregel oder eine Frage geben, die du beantworten willst.</string>
+    <string name="method_challenge_task">Die Aufgabe</string>
+    <string name="method_challenge_task_hint">Zum Beispiel: Kundenmails beantworten</string>
+    <string name="method_challenge_beat_time">Meine Zeit schlagen</string>
+    <string name="method_challenge_constraint">Mit einer Regel</string>
+    <string name="method_challenge_question">Eine Frage beantworten</string>
+    <string name="method_challenge_beat_time_hint">Was tust du, um schneller zu sein als beim letzten Mal?</string>
+    <string name="method_challenge_constraint_hint">Welche Regel setzt du dir? Zum Beispiel: jede Mail in drei Sätzen</string>
+    <string name="method_challenge_question_hint">Was willst du dabei herausfinden?</string>
+    <string name="method_challenge_best">Deine Bestzeit: %1$s</string>
+    <string name="method_challenge_start">Starten</string>
+    <string name="method_challenge_insight">Was hast du entdeckt?</string>
+    <string name="method_challenge_finish">Beenden</string>
+    <string name="method_challenge_history">Frühere Herausforderungen</string>
+
+    <string name="method_values_title">Deine Werte und dein Warum</string>
+    <string name="method_values_intro">Bevor du entscheidest, was du tust, entscheide, wer du sein willst. Werte hakt man nicht ab wie Aufgaben: Sie geben die Richtung vor. Dann gib jedem Bereich Stunden.</string>
+    <string name="method_values_why_title">Dein Warum</string>
+    <string name="method_values_why_body">Wem oder was willst du mehr Aufmerksamkeit schenken? Du siehst es jedes Mal, wenn Momentum eine App verdeckt.</string>
+    <string name="method_values_why_label">Mein Warum</string>
+    <string name="method_values_why_hint">Zum Beispiel: abends wirklich für meine Tochter da sein</string>
+    <string name="method_values_label">Wie ich hier sein will</string>
+    <string name="method_values_hours">Stunden pro Woche</string>
+    <string name="method_values_planned">Geplant: %1$d Std. von %2$d Std.</string>
+    <string name="method_values_to_week">In meine Woche übernehmen</string>
+
+    <string name="method_week_title">Deine geplante Woche</string>
+    <string name="method_week_intro">Teile deine Woche in Blöcke. Ablenkung heißt, vom Plan abzuweichen, nicht eine App zu benutzen: Eine Serie im Freizeitblock ist keine Ablenkung.</string>
+    <string name="method_week_no_slots">Damit ein geschützter Block etwas sperrt, markiere zuerst, welche Apps Spielautomaten sind.</string>
+    <string name="method_week_classify">Meine Spielautomaten-Apps markieren</string>
+    <string name="method_week_day_empty">An diesem Tag ist nichts geplant. In einer ungeplanten Lücke entscheidet die Ablenkung für dich.</string>
+    <string name="method_week_block_sub">%1$s bis %2$s · %3$s · %4$s</string>
+    <string name="method_week_protected">geschützt</string>
+    <string name="method_week_open">frei</string>
+    <string name="method_week_template">Mit einer Beispielwoche beginnen</string>
+    <string name="method_week_template_note">Nur ein Ausgangspunkt: Schlaf, Sport, konzentrierte Arbeit, zwei Zeitfenster für E-Mails, Familienessen und Freizeit. Pass es an dich an.</string>
+    <string name="method_week_summary">Wochenübersicht</string>
+    <string name="method_week_free">%1$d wache Stunden ohne Plan</string>
+    <string name="method_week_notify">Bei Beginn jedes Blocks benachrichtigen</string>
+    <string name="method_week_notify_sub">Eine Meldung, die dir dient, nicht einer App</string>
+    <string name="method_week_share">Meine Woche teilen</string>
+    <string name="method_week_share_header">So ist meine Woche organisiert:</string>
+    <string name="method_week_add">Neuer Block</string>
+    <string name="method_week_edit">Block bearbeiten</string>
+    <string name="method_week_label">Was du tust</string>
+    <string name="method_week_label_hint">Zum Beispiel: den Bericht schreiben</string>
+    <string name="method_week_domain">Bereich</string>
+    <string name="method_week_mode">Art des Blocks</string>
+    <string name="method_week_days">Tage</string>
+    <string name="method_week_start">Beginn</string>
+    <string name="method_week_end">Ende</string>
+    <string name="method_week_crosses_midnight">Endet am nächsten Tag.</string>
+    <string name="method_week_protect">Diesen Block schützen</string>
+    <string name="method_week_protect_sub">Spielautomaten-Apps werden gesperrt, solange er dauert</string>
+    <string name="method_template_sleep">Schlafen</string>
+    <string name="method_template_deep">Konzentrierte Arbeit</string>
+    <string name="method_template_mail">E-Mail und Nachrichten</string>
+    <string name="method_template_exercise">Sport</string>
+    <string name="method_template_family">Familienessen</string>
+    <string name="method_template_leisure">Freizeit</string>
+    <string name="method_template_weekend">Sonntagsplan</string>
+
+    <string name="method_review_title">Wochenrückblick</string>
+    <string name="method_review_intro">Betrachte jede Woche als Experiment, mit Neugier und ohne Härte. Momentum liefert die Daten; die Schlüsse ziehst du.</string>
+    <string name="method_review_last_week">Letzte Woche</string>
+    <string name="method_review_this_week">Diese Woche</string>
+    <string name="method_review_week_of">Woche vom %1$s</string>
+    <string name="method_review_entries">Einträge</string>
+    <string name="method_review_attempts">Versuche in Blöcken</string>
+    <string name="method_review_ritual_days">Tage mit Ritual</string>
+    <string name="method_review_causes">Innen: %1$d · Meldungen oder Menschen: %2$d · Plan: %3$d</string>
+    <string name="method_review_causes_hint">Was von innen kommt, bearbeitest du mit der Pause und der Übung; Meldungen beim Aufräumen des Handys; und Planfehler, indem du die Woche anpasst.</string>
+    <string name="method_review_feelings">Was du am meisten gefühlt hast: %1$s</string>
+    <plurals name="method_review_attempts_block">
+        <item quantity="one">%1$d Versuch, einen Spielautomaten zu öffnen, während «%2$s»</item>
+        <item quantity="other">%1$d Versuche, einen Spielautomaten zu öffnen, während «%2$s»</item>
+    </plurals>
+    <string name="method_review_pacts">Pakte eingehalten: %1$d · nicht eingehalten: %2$d</string>
+    <string name="method_review_reads">Du hast %1$d Links gespeichert und %2$d gelesen</string>
+    <plurals name="method_review_urge_drops">
+        <item quantity="one">Du hast den Drang %d-mal vorbeiziehen lassen</item>
+        <item quantity="other">Du hast den Drang %d-mal vorbeiziehen lassen</item>
+    </plurals>
+    <string name="method_review_empty">Keine Daten diese Woche. Notiere deine Ablenkungen und plane Blöcke, damit es etwas zu prüfen gibt.</string>
+    <string name="method_review_people">Dir fehlt Zeit mit: %1$s</string>
+    <string name="method_review_people_sub">Reserviere ihnen einen Platz in deiner nächsten Woche</string>
+    <string name="method_review_q1_title">Zurückschauen</string>
+    <string name="method_review_q1">Wann hast du getan, was du geplant hast, und wann nicht? Warum?</string>
+    <string name="method_review_q2_title">Anpassen</string>
+    <string name="method_review_q2">Was änderst du an deiner Woche, um mehr so zu leben, wie du willst?</string>
+    <string name="method_review_save">Meinen Rückblick speichern</string>
+    <string name="method_review_edit_week">Meine Woche anpassen</string>
+    <string name="method_review_reminder_title">Erinnerung</string>
+    <string name="method_review_reminder">An den Rückblick erinnern</string>
+    <string name="method_review_reminder_sub">%1$s um %2$s</string>
+    <string name="method_review_reminder_time">Uhrzeit</string>
+    <string name="method_review_past">Frühere Rückblicke</string>
+
+    <string name="method_people_title">Wichtige Menschen</string>
+    <string name="method_people_intro">Die Menschen, die du am meisten liebst, bekommen oft nur die Zeit, die übrig bleibt. Sag, wen du sehen willst und wie oft; Momentum sagt dir, wenn jemand zu kurz kommt.</string>
+    <string name="method_people_name">Name</string>
+    <string name="method_people_every">Alle %1$d Tage</string>
+    <string name="method_people_add">Hinzufügen</string>
+    <string name="method_people_never">Noch keine gemeinsame Zeit</string>
+    <string name="method_people_today">Heute</string>
+    <plurals name="method_people_days_ago">
+        <item quantity="one">Vor %d Tag</item>
+        <item quantity="other">Vor %d Tagen</item>
+    </plurals>
+    <string name="method_people_mark">Heute Zeit mit %1$s markieren</string>
+    <string name="method_people_reserve">Ihnen Zeit in meiner Woche reservieren</string>
+    <string name="method_jar_title">Ideenglas</string>
+    <string name="method_jar_subtitle">Zieh eine Idee, wenn ihr nicht wisst, was ihr zusammen machen sollt.</string>
+    <string name="method_jar_draw">Eine Idee ziehen</string>
+    <string name="method_jar_add">Neue Idee</string>
+    <string name="method_jar_add_button">Ins Glas legen</string>
+
+    <string name="method_cleanup_title">Handy aufräumen</string>
+    <string name="method_cleanup_intro">Vier Schritte, die weniger als eine Stunde dauern. Was auf dem Handy bleibt, sollte dir helfen, das Geplante zu tun.</string>
+    <string name="method_cleanup_progress">%1$d von 4 Schritten erledigt</string>
+    <string name="method_cleanup_remove_chip">Entfernen</string>
+    <string name="method_cleanup_replace_chip">Vom Handy holen</string>
+    <string name="method_cleanup_arrange_chip">Ordnen</string>
+    <string name="method_cleanup_reclaim_chip">Meldungen</string>
+    <string name="method_cleanup_remove_title">Entfernen, was du nicht nutzt</string>
+    <string name="method_cleanup_remove_body">Diese Apps wurden seit über 30 Tagen nicht geöffnet. Jedes überflüssige Symbol ist eine weitere Einladung abzuschweifen.</string>
+    <string name="method_cleanup_remove_none">Keine vergessenen Apps, oder die Nutzungsberechtigung fehlt, um es zu wissen.</string>
+    <string name="method_cleanup_remove_row">Seit 30 Tagen nicht geöffnet. Tippe, um sie zu deinstallieren.</string>
+    <string name="method_cleanup_replace_title">Vom Handy holen, was dich aus dem Moment reißt</string>
+    <string name="method_cleanup_replace_body">Du musst keine App aufgeben, die du magst: Ändere nur, wo und wann du sie nutzt.</string>
+    <string name="method_cleanup_replace_computer">Nutze sie am Computer, in ihrem Block</string>
+    <string name="method_cleanup_replace_computer_sub">Soziale Netzwerke am Laptop, zu einer geplanten Zeit, und nicht, wann immer das Handy ruft.</string>
+    <string name="method_cleanup_replace_watch">Die Uhrzeit auf einer Uhr ablesen</string>
+    <string name="method_cleanup_replace_watch_sub">Das Entsperren für die Uhrzeit öffnet die Tür zu vielen Ablenkungen.</string>
+    <string name="method_cleanup_replace_row">Tippe, um sie zu deinstallieren und woanders zu nutzen</string>
+    <string name="method_cleanup_replace_none">Markiere zuerst deine Spielautomaten unter «Ordnen».</string>
+    <string name="method_cleanup_arrange_title">Deine Apps ordnen</string>
+    <string name="method_cleanup_arrange_body">Werkzeuge: für bestimmte Aufgaben. Vorhaben: was du öfter tun willst. Spielautomaten: Apps, die du öffnest und in denen du dich verlierst. Spielautomaten sperrt Momentum in geschützten Blöcken und in der Pause.</string>
+    <string name="method_cleanup_arrange_too_many">Du hast %1$d Werkzeuge. Mit höchstens %2$d bleibt dein Startbildschirm auf das Wesentliche beschränkt.</string>
+    <string name="method_cleanup_arrange_suggest">Vorschlagen</string>
+    <string name="method_cleanup_arrange_minimal">Minimal-Handy</string>
+    <string name="method_cleanup_reclaim_title">Die Kontrolle über Meldungen zurückholen</string>
+    <string name="method_cleanup_reclaim_body">Dieser Schritt verändert deinen Tag am meisten. Prüfe App für App, was Töne machen und was angezeigt werden darf.</string>
+    <string name="method_cleanup_reclaim_dnd">Nicht stören planen</string>
+    <string name="method_cleanup_reclaim_dnd_sub">Für deine Fokusblöcke und die Nacht, nur ausgewählte Personen kommen durch</string>
+    <string name="method_cleanup_reclaim_rule">Eine einfache Regel: Nur Anrufe und Nachrichten von Menschen machen Töne; Messenger zeigen ein Symbol ohne Ton; alles andere bleibt still. Wiederhole das bei jeder neuen App.</string>
+    <string name="method_cleanup_mark_done">Diesen Schritt als erledigt markieren</string>
+    <string name="method_cleanup_step_done">Schritt erledigt</string>
+
+    <string name="method_notif_title">Benachrichtigungen prüfen</string>
+    <string name="method_notif_intro">Bei jeder Meldung eine Frage: Dient sie mir oder diene ich ihr? Wenn sie dich deinem Plan näherbringt, bleibt sie. Wenn sie dich davon abbringt, wird sie stummgeschaltet.</string>
+    <string name="method_notif_profiles">Momentum kann die Meldungen anderer Apps nicht für dich ändern, bringt dich aber zu deren Einstellungen und merkt sich deine Entscheidung.</string>
+    <plurals name="method_notif_progress">
+        <item quantity="one">%1$d von %2$d App geprüft</item>
+        <item quantity="other">%1$d von %2$d Apps geprüft</item>
+    </plurals>
+    <string name="method_notif_new_apps">Seit deiner letzten Prüfung installiert</string>
+    <string name="method_notif_pending">Zu prüfen</string>
+    <string name="method_notif_done">Bereits geprüft</string>
+    <string name="method_notif_open">Meldungen von %1$s öffnen</string>
+    <string name="method_notif_serves">Dient mir</string>
+    <string name="method_notif_serves_not">Ich diene ihr</string>
+
+    <string name="method_sign_title">Fokus-Schild</string>
+    <string name="method_sign_intro">Ein klares Zeichen lässt jeden, der dich unterbrechen wollte, zweimal nachdenken. Lass das Handy mit dem Schild sichtbar liegen; solange es läuft, sind Spielautomaten gesperrt.</string>
+    <string name="method_sign_message">Text des Schilds</string>
+    <string name="method_sign_default">Ich konzentriere mich</string>
+    <string name="method_sign_show">Schild anzeigen</string>
+    <string name="method_sign_back_at">Wieder da um %1$s</string>
+    <string name="method_sign_close">Schild entfernen</string>
+    <string name="method_sign_block_label">Konzentration</string>
+    <string name="method_sign_share">Mitteilen, dass ich nicht erreichbar bin</string>
+    <string name="method_sign_share_text">Ich konzentriere mich gerade. Ich antworte um %1$s.</string>
+    <string name="method_sign_buddy">Jemanden einladen, sich mit mir zu konzentrieren</string>
+    <string name="method_sign_buddy_sub">Mit jemandem gleichzeitig zu arbeiten hilft, nicht aufzugeben</string>
+    <string name="method_sign_buddy_text">Ich konzentriere mich von %1$s bis %2$s. Machst du mit und wir erzählen uns danach, wie es lief?</string>
+    <string name="method_sign_note">Erkläre deiner Familie oder deinen Kollegen, was das Schild bedeutet. Wenn sie es verstehen, respektieren sie es meist und machen es sogar nach.</string>
+
+    <string name="method_read_title">Später lesen</string>
+    <string name="method_read_intro">Ein Artikel mitten in einer Aufgabe ist eine Tür zu etwas anderem. Speichere ihn und lies ihn zur passenden Zeit.</string>
+    <string name="method_read_how">Tippe im Browser oder in einer beliebigen App auf Teilen und wähle «Später lesen in Momentum». Der Link wird gespeichert, ohne dich aus deiner Tätigkeit zu reißen.</string>
+    <string name="method_read_paste">Link einfügen</string>
+    <string name="method_read_save">Speichern</string>
+    <string name="method_read_too_many">Du hast %1$d ungelesene Links. Ohne Platz in deiner Woche wird die Liste zu einer weiteren Ablenkung.</string>
+    <string name="method_read_bundle">Mit etwas verbinden, das du schon tust</string>
+    <string name="method_read_bundle_sub">Hör dir Gespeichertes beim Spazierengehen oder Sport an: Die Belohnung des einen treibt das andere an.</string>
+    <string name="method_read_empty">Noch nichts gespeichert.</string>
+    <string name="method_read_pending">Zu lesen (%1$d)</string>
+    <string name="method_read_done">Gelesen</string>
+    <string name="method_read_open">%1$s öffnen</string>
+    <string name="method_read_mark">Als gelesen markieren</string>
+    <string name="method_read_share_label">Später lesen in Momentum</string>
+    <string name="method_read_share_saved">Zum späteren Lesen gespeichert</string>
+    <string name="method_read_share_dup">Schon gespeichert</string>
+    <string name="method_read_share_no_link">Kein Link zum Speichern gefunden</string>
+
+    <string name="method_pacts_title">Pakte</string>
+    <string name="method_pacts_intro">Ein Pakt ist eine Entscheidung, die du mit klarem Kopf für den Moment triffst, in dem du ihn nicht hast. Sie wirken am besten, wenn du dich um deine Gefühle gekümmert, deine Woche geplant und unnötige Auslöser entfernt hast.</string>
+    <string name="method_pact_due_title">Hast du «%1$s» eingehalten?</string>
+    <string name="method_pact_due_body">Was auf dem Spiel stand: %1$s, mit %2$s.</string>
+    <string name="method_pact_kept">Ja, eingehalten</string>
+    <string name="method_pact_broken">Diesmal nicht</string>
+    <string name="method_pact_kind_title">Das ist in Ordnung</string>
+    <string name="method_pact_kind_body">Dich zu bestrafen verstärkt nur den Drang zu fliehen. Schau, was passiert ist, pass den Plan an und gib dir eine neue Chance.</string>
+    <string name="method_pact_retry">Neuen Pakt schließen</string>
+    <string name="method_pact_log_why">Notieren, was mich abgelenkt hat</string>
+    <string name="method_identity_title">Identitätspakt</string>
+    <string name="method_identity_subtitle">Wer du bist, wiegt mehr als das, was du dir verbietest. «Das mache ich nicht» hält besser als «Ich darf nicht».</string>
+    <string name="method_identity_option1">Ich bin unablenkbar</string>
+    <string name="method_identity_option2">Ich tue, was ich plane</string>
+    <string name="method_identity_option3">Ich bin präsent</string>
+    <string name="method_identity_label">Wer ich sein will</string>
+    <string name="method_identity_rules_title">Was ich nicht tue</string>
+    <string name="method_identity_rules_hint">Schreib es in der Ich-Form und im Präsens.</string>
+    <string name="method_identity_rule_add">Neue Regel</string>
+    <string name="method_identity_rule_hint">Zum Beispiel: Am Tisch schaue ich nicht aufs Handy</string>
+    <string name="method_identity_rule_button">Regel hinzufügen</string>
+    <string name="method_effort_title">Aufwandspakte</string>
+    <string name="method_effort_subtitle">Mach schwerer, was du nicht tun willst. Es ist keine Mauer, sondern ein zusätzlicher Schritt, der dich nachdenken lässt.</string>
+    <string name="method_effort_focus">Fokussitzung mit Sperre</string>
+    <string name="method_effort_focus_sub">Ein Timer, der deine Apps verdeckt, bis er abläuft</string>
+    <string name="method_effort_nuclear">Nuklearmodus</string>
+    <string name="method_effort_nuclear_sub">Wenn du dich wirklich für Wochen binden willst</string>
+    <string name="method_effort_buddy">Mit jemandem konzentrieren</string>
+    <string name="method_effort_buddy_sub">Zu wissen, dass jemand mit dir arbeitet, hilft, wenn du schwächelst</string>
+    <string name="method_price_title">Preispakt</string>
+    <string name="method_price_subtitle">Sorge dafür, dass Ablenkung etwas kostet, das du ungern verlierst. Du vereinbarst ihn mit einer anderen Person, die ihn durchsetzt.</string>
+    <string name="method_price_warnings">Richtig einsetzen: nur für kurze Aufgaben (Stunden oder wenige Tage); nur, wenn du abschalten kannst, was dich ablenkt; sich festzulegen macht etwas Angst, und das ist normal; und wenn du dich gern bestrafst, beginne mit den anderen Pakten.</string>
+    <string name="method_price_new">Neuer Preispakt</string>
+    <string name="method_price_task">Was du tust</string>
+    <string name="method_price_task_hint">Zum Beispiel: zwei Stunden schreiben ohne Ablenkung</string>
+    <string name="method_price_stake">Was du verlierst, wenn nicht</string>
+    <string name="method_price_stake_hint">Zum Beispiel: 20 Euro</string>
+    <string name="method_price_partner">Mit wem du ihn vereinbarst</string>
+    <string name="method_price_partner_hint">Wer den Einsatz bekommt, wenn du es nicht schaffst</string>
+    <string name="method_price_deadline">Frist</string>
+    <string name="method_price_triggers_off">Ich kann abschalten, was mich bei dieser Aufgabe ablenkt</string>
+    <string name="method_price_err_task">Schreib, was du tust.</string>
+    <string name="method_price_err_stake">Schreib, was du verlierst, wenn nicht.</string>
+    <string name="method_price_err_partner">Schreib, mit wem du ihn vereinbarst.</string>
+    <string name="method_price_err_soon">Die Frist ist zu kurz: mindestens eine Stunde.</string>
+    <string name="method_price_err_long">Höchstens eine Woche: Ein langer Pakt fühlt sich am Ende wie eine Strafe an.</string>
+    <string name="method_price_err_triggers">Wenn du nicht abschalten kannst, was dich ablenkt, passt dieser Pakt nicht zu dieser Aufgabe.</string>
+    <string name="method_price_no_money">Momentum kassiert und bewegt kein Geld. Es erinnert nur an die Frist und fragt, wie es lief.</string>
+    <string name="method_price_seal">Pakt besiegeln</string>
+    <string name="method_price_active">Laufend</string>
+    <string name="method_price_row">Bis %1$s · %2$s mit %3$s</string>
+    <plurals name="method_price_history">
+        <item quantity="one">%1$d von %2$d Pakt eingehalten</item>
+        <item quantity="other">%1$d von %2$d Pakten eingehalten</item>
+    </plurals>
+
+    <string name="method_ritual_title">Morgenritual</string>
+    <string name="method_ritual_intro">Eine Minute, bevor du anfängst: wer du sein willst, ein eigener Satz und drei Atemzüge. Es gibt keine Serie zu verlieren.</string>
+    <string name="method_ritual_no_identity">Du hast noch nicht aufgeschrieben, wer du sein willst</string>
+    <string name="method_ritual_next_mantra">Anderer Satz</string>
+    <string name="method_ritual_breaths_hint">Drei langsame Atemzüge</string>
+    <string name="method_ritual_breathing">Atemzug %1$d von 3</string>
+    <string name="method_ritual_breaths_done">Fertig. Beginne mit dem, was du geplant hast.</string>
+    <string name="method_ritual_breathe">Atmen</string>
+    <string name="method_ritual_start_day">Meinen Tag beginnen</string>
+    <string name="method_ritual_done_today">Heute erledigt</string>
+    <string name="method_ritual_set_identity">Aufschreiben, wer ich sein will</string>
+    <string name="method_ritual_mantras_title">Deine Sätze</string>
+    <string name="method_ritual_mantras_sub">Kurze Sätze, die dich erinnern, was wichtig ist.</string>
+    <string name="method_ritual_using_defaults">Bis du eigene schreibst, werden Beispiele verwendet.</string>
+    <string name="method_ritual_add_mantra">Neuer Satz</string>
+    <string name="method_ritual_add_button">Satz hinzufügen</string>
+    <string name="method_ritual_reminder">An das Ritual erinnern</string>
+    <string name="method_ritual_reminder_sub">Jeden Tag um %1$s</string>
+
+    <string name="method_life_intro">Dieselben Ideen helfen mit anderen: über Menschen statt über Geräte sprechen, gemeinsame Zeit reservieren und Regeln vereinbaren statt aufzwingen.</string>
+    <string name="method_life_added">Zu deiner Woche hinzugefügt: «%1$s».</string>
+    <string name="method_life_family">Mit deinen Kindern</string>
+    <string name="method_life_family_sub">Damit sie lernen, selbst mit Ablenkung umzugehen: eine Fähigkeit fürs Leben.</string>
+    <string name="method_family_title">Bildschirm-Vereinbarung</string>
+    <string name="method_family_intro">Lass das Kind antworten: wie viel es gut findet, wie es sich daran hält und was ihr tut, wenn nicht. Eine eigene Grenze wird viel eher respektiert als eine aufgezwungene.</string>
+    <string name="method_family_name">Name</string>
+    <string name="method_family_minutes">Bildschirmzeit pro Tag</string>
+    <string name="method_family_how">Wie hältst du dich daran?</string>
+    <string name="method_family_how_hint">Zum Beispiel: Ich stelle selbst einen Timer</string>
+    <string name="method_family_if_not">Was tun wir, wenn es nicht klappt?</string>
+    <string name="method_family_if_not_hint">Zum Beispiel: Wir sprechen noch einmal zusammen darüber</string>
+    <string name="method_family_review_every">Überprüfen alle</string>
+    <string name="method_family_save">Vereinbarung speichern</string>
+    <string name="method_family_summary">%1$s: %2$d Min. am Tag. So hält es sich daran: %3$s. Wenn nicht: %4$s. Ihr überprüft es alle %5$d Wochen.</string>
+    <string name="method_family_review">Vereinbarung überprüfen</string>
+    <string name="method_life_meal">Abendessen ohne Handy</string>
+    <string name="method_life_meal_sub">Fügt täglich einen Block von 20:00 bis 21:00 mit gesperrten Spielautomaten hinzu</string>
+    <string name="method_life_meal_label">Abendessen ohne Handy</string>
+    <string name="method_life_sunday">Sonntagsplan</string>
+    <string name="method_life_sunday_sub">Drei Stunden jeden Sonntag; jede Woche organisiert ihn jemand anderes</string>
+    <string name="method_life_sunday_label">Sonntagsplan</string>
+    <string name="method_life_readiness">Vor dem ersten Smartphone</string>
+    <string name="method_life_readiness_sub">Wie beim Schwimmenlernen: zuerst im flachen Wasser. Hake ab, was es schon kann.</string>
+    <string name="method_life_readiness_ready">Es weiß, wie es sich vor unnötigen Auslösern schützt. Es kann den nächsten Schritt gehen.</string>
+    <string name="method_life_people">Mit Partner und Freunden</string>
+    <string name="method_life_people_sub">Ablenkung steckt am Tisch an. Das Gegenteil auch.</string>
+    <string name="method_life_presence">Präsenzmodus</string>
+    <string name="method_life_presence_sub">Schützt die nächsten zwei Stunden, während du mit jemandem zusammen bist</string>
+    <string name="method_life_date">Ein Abend für euch</string>
+    <string name="method_life_date_sub">Fügt freitags einen Block von 20:00 bis 23:00 hinzu</string>
+    <string name="method_life_date_label">Paarabend</string>
+    <string name="method_life_bedroom">Schlafzimmer ohne Handy</string>
+    <string name="method_life_bedroom_sub">Eine Erinnerung um %1$s, es draußen zu laden</string>
+    <string name="method_life_curfew">Nächtliche Sperrstunde</string>
+    <string name="method_life_curfew_sub">Apps zur Schlafenszeit über das Schlaffenster sperren</string>
+    <string name="method_life_kind_question">Wenn jemand beim Zusammensein das Handy zückt, frag freundlich: «Ich sehe, du bist am Handy, ist alles in Ordnung?». Wenn es dringend ist, kann er sich darum kümmern; wenn nicht, legt er es meist weg.</string>
+    <string name="method_life_work">Bei der Arbeit</string>
+    <string name="method_life_work_sub">Ständig Nachrichten zu prüfen fühlt sich nach Kontrolle an, nicht nach Fortschritt.</string>
+    <string name="method_email_title">Was kostet dich die E-Mail?</string>
+    <string name="method_email_messages">Nachrichten pro Tag</string>
+    <string name="method_email_minutes">Minuten pro Nachricht</string>
+    <string name="method_email_result">%1$d Std. %2$d Min. am Tag, inklusive der Zeit, dich wieder zu konzentrieren</string>
+    <string name="method_email_tips">Um es zu senken: weniger senden (jede Mail bringt Antworten), den Versand auf den Zeitpunkt planen, an dem es wirklich nötig ist, abmelden, was du nicht liest, und jede Mail nur zweimal öffnen: einmal, um zu entscheiden, wann du antwortest, und einmal, um zu antworten.</string>
+    <string name="method_life_mail_windows">Zeitfenster für E-Mail und Nachrichten</string>
+    <string name="method_life_mail_windows_sub">Zwei oder drei Blöcke am Tag; außerhalb davon sperren deine Fokusblöcke den Rest</string>
+    <string name="method_life_disconnect">Abschaltzeiten</string>
+    <string name="method_life_disconnect_sub">Arbeits-Apps außerhalb deiner Arbeitszeit mit dem digitalen Fasten begrenzen</string>
+    <string name="method_life_night">Dem Team einen freien Abend vorschlagen</string>
+    <string name="method_life_night_sub">Eine Nachricht, um das Gespräch mit Chef oder Team zu beginnen</string>
+    <string name="method_life_night_share">Vorschlag: Jede Person im Team bekommt einen Abend pro Woche ohne Arbeitsnachrichten, für alle im Voraus bekannt. Wir treffen uns jede Woche 15 Minuten, um zu sehen, was im Weg steht und was wir ändern. Probieren wir es einen Monat lang?</string>
+    <string name="method_life_meetings">In Besprechungen: ohne Tagesordnung keine Besprechung; Ideen werden vorher und getrennt durchdacht; und Handys bleiben draußen, außer dem Laptop der Person, die präsentiert.</string>
+
+    <string name="method_lessons_intro">Die Ideen der Methode in sieben kurzen Lektionen. Jede endet mit dem Werkzeug, das sie in die Praxis umsetzt.</string>
+    <string name="method_lesson1_title">Jede Ablenkung flieht vor etwas</string>
+    <string name="method_lesson1_summary">Das Handy ist das Mittel; die Ursache liegt davor.</string>
+    <string name="method_lesson1_action">Mein Tagebuch öffnen</string>
+    <string name="method_lesson2_title">Ein Drang ist eine Welle</string>
+    <string name="method_lesson2_summary">Wenn du nicht gegen ihn kämpfst, steigt er, erreicht seinen Höhepunkt und fällt.</string>
+    <string name="method_lesson2_action">Die Übung ausprobieren</string>
+    <string name="method_lesson3_title">Ohne Plan keine Ablenkung</string>
+    <string name="method_lesson3_summary">Du kannst dich nur von etwas ablenken, das du dir vorgenommen hast.</string>
+    <string name="method_lesson3_action">Meine Woche planen</string>
+    <string name="method_lesson4_title">Dient es dir oder dienst du ihm?</string>
+    <string name="method_lesson4_summary">Die Frage für jede Meldung, App und jeden Kanal.</string>
+    <string name="method_lesson4_action">Mein Handy aufräumen</string>
+    <string name="method_lesson5_title">Entscheide vor der Versuchung</string>
+    <string name="method_lesson5_summary">Aufwands-, Preis- und Identitätspakte.</string>
+    <string name="method_lesson5_action">Meine Pakte ansehen</string>
+    <string name="method_lesson6_title">Mit Kindern Vereinbarungen statt Strafen</string>
+    <string name="method_lesson6_summary">Sie müssen spüren, dass sie wählen, dass sie besser werden und dass sie wichtig sind.</string>
+    <string name="method_lesson6_action">Eine Vereinbarung treffen</string>
+    <string name="method_lesson7_title">Aufmerksamkeit ist auch ansteckend</string>
+    <string name="method_lesson7_summary">Am Tisch, im Bett und bei der Arbeit.</string>
+    <string name="method_lesson7_action">Werkzeuge ansehen</string>
+
+    <string-array name="method_lesson1_points">
+        <item>Fast alles, was wir tun, soll ein Unbehagen lindern: Langeweile, Stress, Einsamkeit, Müdigkeit. Eine App zu öffnen ist ein schneller Weg, es nicht zu fühlen.</item>
+        <item>Deshalb reicht es nicht, das Handy wegzunehmen: Bleibt das Unbehagen, taucht ein anderer Fluchtweg auf.</item>
+        <item>Unzufriedenheit ist normal und sogar nützlich. Das Problem ist nicht, sie zu fühlen, sondern unbemerkt vor ihr zu fliehen.</item>
+        <item>Wenn du dich abgelenkt ertappst, notiere Uhrzeit, Tätigkeit und das Gefühl kurz davor. Nach ein paar Tagen siehst du dein Muster.</item>
+    </string-array>
+    <string-array name="method_lesson2_points">
+        <item>Wer versucht, an etwas nicht zu denken, denkt mehr daran. Mit dem Drang ist es genauso.</item>
+        <item>Beobachte ihn lieber: wo du ihn spürst, wie er sich verändert. Beschreib ihn, als wärst du jemand anderes.</item>
+        <item>Erlaub dir nachzugeben, aber in zehn Minuten. Oft willst du danach nicht mehr.</item>
+        <item>Achte auf Übergangsmomente (warten, Aufgabe wechseln, unterwegs sein): Dort zieht sich das «nur kurz» in die Länge.</item>
+        <item>Und sprich freundlich mit dir. Zu glauben, du hättest keine Willenskraft, raubt sie dir am meisten.</item>
+    </string-array>
+    <string-array name="method_lesson3_points">
+        <item>Eine To-do-Liste sagt, was zu tun ist, aber nicht wann. Ein Kalender mit Blöcken schon.</item>
+        <item>Beginne mit deinen Werten in drei Bereichen: du, deine Beziehungen und deine Arbeit. Dann verteile die Stunden.</item>
+        <item>Plane auch die Freizeit. Eine Serie ist keine Ablenkung, wenn sie im Plan stand; Mails beim Abendessen schon.</item>
+        <item>Setz deine eigene Zeit an erste Stelle: Schlaf, Bewegung, Nachdenken. Du kontrollierst, dass du erscheinst, nicht das Ergebnis.</item>
+        <item>Jede Woche fünfzehn Minuten: Wann habe ich meinen Plan eingehalten, wann nicht? Was ändere ich? Wie ein Experiment, ohne Härte.</item>
+    </string-array>
+    <string-array name="method_lesson4_points">
+        <item>Eine Meldung, auf die du nicht antwortest, kostet trotzdem Aufmerksamkeit; das Handy in Sichtweite auch.</item>
+        <item>Frag jeden Auslöser, ob er dir dient oder du ihm. Bringt er dich deinem Plan nicht näher, fliegt er raus.</item>
+        <item>Räum dein Handy auf: Entferne Ungenutztes, hol vom Handy, was dich aus dem Moment reißt, ordne nach Werkzeugen und Vorhaben und entscheide, was Töne machen darf.</item>
+        <item>Am Computer, bei E-Mails und in Chats dasselbe: weniger Eingänge, zu festen Zeiten und mit weniger Leuten.</item>
+    </string-array>
+    <string-array name="method_lesson5_points">
+        <item>Mit klarem Kopf kannst du Entscheidungen treffen, die dich schützen, wenn du ihn nicht hast.</item>
+        <item>Aufwand: Lass das Unerwünschte einen Schritt mehr kosten (eine Wartezeit, eine Sperre, Arbeiten neben jemandem).</item>
+        <item>Preis: Lass Ablenkung etwas kosten, das du ungern verlierst. Nur für kurze Aufgaben und nur, wenn du abschalten kannst, was dich ablenkt.</item>
+        <item>Identität: Entscheide, wer du bist. «Das mache ich nicht» wiegt mehr als «Ich darf nicht».</item>
+        <item>Pakte sind die letzte Verteidigungslinie: Sie wirken am besten, nachdem du dich um deine Gefühle gekümmert, geplant und aufgeräumt hast.</item>
+    </string-array>
+    <string-array name="method_lesson6_points">
+        <item>Den Bildschirm zu beschuldigen ist bequem, verdeckt aber oft eine andere Ursache.</item>
+        <item>Kinder suchen am Bildschirm, was ihnen offline fehlt: das Gefühl, zu wählen, in etwas besser zu werden und jemandem wichtig zu sein.</item>
+        <item>Plant ihre Woche gemeinsam, Bildschirmzeit inklusive, und lasst sie ihre Grenzen selbst setzen.</item>
+        <item>Bildschirme in Gemeinschaftsräumen und nachts außerhalb des Schlafzimmers. Das erste Handy in Etappen.</item>
+    </string-array>
+    <string-array name="method_lesson7_points">
+        <item>Ein Handy auf dem Tisch lädt andere ein, ihres herauszuholen. Die gegenteilige Gewohnheit steckt ebenfalls an.</item>
+        <item>Frag freundlich, ob alles in Ordnung ist, statt zu tadeln. Meist reicht das.</item>
+        <item>Handys raus aus dem Schlafzimmer und eine feste Uhrzeit, zu der das Internet ausgeht. Die gewonnene Zeit gehört euch.</item>
+        <item>Wenn man bei der Arbeit nicht über ständige Erreichbarkeit sprechen kann, liegt das Problem in der Kultur, nicht in der Technik. Fangt klein an, etwa mit einem freien Abend pro Woche.</item>
+    </string-array>
+
+    <string-array name="method_jar_seed">
+        <item>In einen Park gehen, den ihr nicht kennt</item>
+        <item>Zusammen etwas Neues kochen</item>
+        <item>Spieleabend</item>
+        <item>Ein langer Spaziergang ohne Ziel</item>
+        <item>Picknick zu Hause</item>
+        <item>Einen Markt besuchen</item>
+        <item>Eine Weile vorlesen</item>
+        <item>Etwas basteln</item>
+        <item>Sonnenaufgang oder -untergang anschauen</item>
+        <item>Gemeinsam einen fernen Verwandten anrufen</item>
+        <item>Radfahren</item>
+        <item>Ein Rezept mit dem erfinden, was im Haus ist</item>
+    </string-array>
+
+    <string-array name="method_mantra_defaults">
+        <item>Heute tue ich, was ich gesagt habe.</item>
+        <item>Was ich fühle, geht vorbei; was ich geplant habe, bleibt.</item>
+        <item>Erst das Wichtige, dann das Dringende.</item>
+        <item>Ich bin, wo ich bin.</item>
+    </string-array>
+
+    <string-array name="method_readiness_items">
+        <item>Kann Nicht stören einschalten</item>
+        <item>Kann das Handy so einstellen, dass es in Lernzeiten stumm wird</item>
+        <item>Legt das Handy weg, wenn es mit Familie oder Freunden zusammen ist</item>
+        <item>Kann sagen, welche Apps seine Zeit fressen und warum</item>
+        <item>Hält die Bildschirm-Vereinbarung mehrere Wochen ein</item>
+    </string-array>
+</resources>

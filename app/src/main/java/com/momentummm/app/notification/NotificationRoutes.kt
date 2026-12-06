@@ -31,12 +31,24 @@ object NotificationRoutes {
     const val MOTIVATIONAL_SETTINGS = "motivational_messages_settings"
     const val MOTIVATIONAL_LIBRARY = "motivational_messages_library"
 
+    // Pantallas del método (ideas de «Indistraible»).
+    const val METHOD_HUB = "method_hub"
+    const val METHOD_LOG = "method_log"
+    const val METHOD_URGE = "method_urge"
+    const val METHOD_WEEK = "method_week"
+    const val METHOD_REVIEW = "method_review"
+    const val METHOD_PACTS = "method_pacts"
+    const val METHOD_RITUAL = "method_ritual"
+    const val METHOD_LIFE = "method_life"
+
     /** Pestañas de la barra inferior: se navega a ellas sin apilar copias. */
     val TAB_ROUTES: Set<String> = setOf(TODAY, ANALYTICS, FOCUS)
 
     private val KNOWN: Set<String> = setOf(
         TODAY, ANALYTICS, FOCUS, MY_LIFE, APP_LIMITS, WEBSITE_BLOCKS,
-        GAMIFICATION, NOTIFICATION_SETTINGS, MOTIVATIONAL_SETTINGS, MOTIVATIONAL_LIBRARY
+        GAMIFICATION, NOTIFICATION_SETTINGS, MOTIVATIONAL_SETTINGS, MOTIVATIONAL_LIBRARY,
+        METHOD_HUB, METHOD_LOG, METHOD_URGE, METHOD_WEEK, METHOD_REVIEW, METHOD_PACTS,
+        METHOD_RITUAL, METHOD_LIFE
     )
 
     /**

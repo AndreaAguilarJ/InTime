@@ -474,6 +474,12 @@ fun SettingsScreen(
                     initiallyExpanded = true
                 ) {
                     PreferenceItem(
+                        title = stringResource(R.string.method_hub_title),
+                        subtitle = stringResource(R.string.method_settings_subtitle),
+                        icon = Icons.Default.Explore,
+                        onClick = { onNavigateToScreen("method_hub") }
+                    )
+                    PreferenceItem(
                         title = stringResource(R.string.app_limits),
                         subtitle = stringResource(R.string.settings_app_limits_subtitle),
                         icon = Icons.Default.Timer,

@@ -147,6 +147,50 @@ object BlockEnforcer {
     }
 
     /**
+     * Muestra la pausa de 10 minutos antes de abrir una app «tragaperras».
+     *
+     * Solo existe en el overlay: la pausa necesita botones (esperar, abrir tras
+     * la espera, no abrir) y una cuenta atrás, y la Activity de bloqueo no los
+     * tiene. Por eso [com.momentummm.app.data.method.MethodEnforcementRules]
+     * deja pasar la app cuando falta el permiso de superposición, en vez de
+     * bloquearla sin explicación.
+     */
+    fun enforcePause(
+        context: Context,
+        packageName: String,
+        appName: String,
+        phase: com.momentummm.app.data.method.PausePhase,
+    ): Boolean {
+        if (packageName.isEmpty()) return false
+        if (!BlockingCapabilities.isScreenUsable(context)) return false
+        if (!BlockingCapabilities.canDrawOverlays(context)) return false
+
+        val now = System.currentTimeMillis()
+        val last = lastEnforcedAt[packageName] ?: 0L
+        if (now - last < ENFORCE_COOLDOWN_MS) return true
+        lastEnforcedAt[packageName] = now
+
+        val (mode, remaining) = when (phase) {
+            com.momentummm.app.data.method.PausePhase.Offer -> AppBlockOverlayService.MODE_PAUSE_OFFER to 0L
+            is com.momentummm.app.data.method.PausePhase.Waiting -> AppBlockOverlayService.MODE_PAUSE_WAITING to phase.remainingMs
+            com.momentummm.app.data.method.PausePhase.Ready -> AppBlockOverlayService.MODE_PAUSE_READY to 0L
+        }
+        return try {
+            val intent = Intent(context, AppBlockOverlayService::class.java).apply {
+                putExtra(AppBlockOverlayService.EXTRA_BLOCKED_PACKAGE, packageName)
+                putExtra(AppBlockOverlayService.EXTRA_BLOCKED_APP_NAME, appName)
+                putExtra(AppBlockOverlayService.EXTRA_MODE, mode)
+                putExtra(AppBlockOverlayService.EXTRA_PAUSE_REMAINING_MS, remaining)
+            }
+            context.startForegroundService(intent)
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "No se pudo mostrar la pausa", e)
+            false
+        }
+    }
+
+    /**
      * true si existe alguna vía capaz de bloquear. Útil para avisar al usuario
      * antes de que confíe en un límite que no se puede aplicar.
      */

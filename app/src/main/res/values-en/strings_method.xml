@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="method_back">Back</string>
+    <string name="method_cancel">Cancel</string>
+    <string name="method_save">Save</string>
+    <string name="method_delete">Delete</string>
+    <string name="method_next">Next</string>
+    <string name="method_loading">Loading…</string>
+    <string name="method_on">On</string>
+    <string name="method_off">Off</string>
+    <string name="method_minutes_short">%1$d min</string>
+    <string name="method_hours_short">%1$d h</string>
+    <string name="method_days_short">%1$d days</string>
+    <string name="method_weeks_short">%1$d wk</string>
+    <string name="method_cd_less">Less: %1$s</string>
+    <string name="method_cd_more">More: %1$s</string>
+    <string name="method_credit">Tools based on the ideas in the book «Indistractable» by Nir Eyal. The wording and how they are applied are Momentum\'s own.</string>
+    <string name="method_settings_subtitle">What you feel, your week, your triggers and your pacts</string>
+
+    <string name="method_day_mon">Mo</string>
+    <string name="method_day_tue">Tu</string>
+    <string name="method_day_wed">We</string>
+    <string name="method_day_thu">Th</string>
+    <string name="method_day_fri">Fr</string>
+    <string name="method_day_sat">Sa</string>
+    <string name="method_day_sun">Su</string>
+
+    <string name="method_domain_self">You</string>
+    <string name="method_domain_relationships">Relationships</string>
+    <string name="method_domain_work">Work</string>
+    <string name="method_domain_self_hint">For example: sleep well, move, read, have time alone</string>
+    <string name="method_domain_relationships_hint">For example: be present with my kids, look after my friends</string>
+    <string name="method_domain_work_hint">For example: do deep work, deliver for my team</string>
+
+    <string name="method_mode_focus">Focus</string>
+    <string name="method_mode_people">With people</string>
+    <string name="method_mode_rest">Rest</string>
+    <string name="method_mode_messages">Email and messages</string>
+    <string name="method_mode_leisure">Planned leisure</string>
+
+    <string name="method_role_tool">Tool</string>
+    <string name="method_role_aspiration">Aspiration</string>
+    <string name="method_role_slot">Slot machine</string>
+
+    <string name="method_feeling_bored">Boredom</string>
+    <string name="method_feeling_stressed">Stress</string>
+    <string name="method_feeling_lonely">Loneliness</string>
+    <string name="method_feeling_tired">Tiredness</string>
+    <string name="method_feeling_avoiding">Avoiding a task</string>
+    <string name="method_feeling_restless">Restlessness</string>
+    <string name="method_feeling_curious">Curiosity</string>
+    <string name="method_feeling_other">Something else</string>
+    <string name="method_cause_internal">From inside</string>
+    <string name="method_cause_external">A ping or someone</string>
+    <string name="method_cause_planning">My plan failed</string>
+
+    <string name="method_tactic_wait_ten">Wait 10 minutes</string>
+    <string name="method_tactic_surf">Let the urge pass</string>
+    <string name="method_tactic_challenge">Give the task a challenge</string>
+    <string name="method_tactic_silence">Silence that notification</string>
+    <string name="method_tactic_fix_plan">Adjust my week</string>
+    <string name="method_tactic_kind">Talk to myself more kindly</string>
+    <string name="method_tactic_call">Call someone</string>
+    <string name="method_tactic_rest">Rest for real</string>
+
+    <string name="method_block_reason">Your plan: «%1$s» until %2$s</string>
+    <string name="method_entry_skipped">I didn\'t open it</string>
+    <string name="method_overlay_why_label">What matters to you</string>
+    <string name="method_overlay_why_fallback">This time was meant for something else. Write your why in Your method and it will show up here.</string>
+    <string name="method_overlay_feeling_question">What were you feeling right before opening it?</string>
+    <string name="method_overlay_feeling_logged">Noted. Naming it is already progress.</string>
+    <string name="method_overlay_exercise">Do a one-minute exercise</string>
+
+    <string name="method_pause_offer_title">You can open it, in 10 minutes</string>
+    <string name="method_pause_offer_body">The urge often fades if you give it a moment. If you still want it afterwards, open it with no guilt.</string>
+    <string name="method_pause_wait">Wait 10 minutes</string>
+    <string name="method_pause_skip">I won\'t open it</string>
+    <string name="method_pause_waiting_body">The pause is running. Meanwhile, notice what you feel without acting on it.</string>
+    <string name="method_pause_go_home">Back to home</string>
+    <string name="method_pause_ready_title">The 10 minutes are up</string>
+    <string name="method_pause_ready_body">Do you still want to open %1$s? Decide calmly: either answer is fine.</string>
+    <string name="method_pause_open_now">Open for 15 minutes</string>
+
+    <string name="method_channel_name">Your method</string>
+    <string name="method_channel_desc">Weekly review, ritual, end of a pause, pacts and block starts</string>
+    <string name="method_notif_review_title">Your weekly review</string>
+    <string name="method_notif_review_text">Fifteen minutes to look at your week and adjust the next one.</string>
+    <string name="method_notif_ritual_title">Start your day with intention</string>
+    <string name="method_notif_ritual_text">Read who you have decided to be before touching anything else.</string>
+    <string name="method_notif_bedroom_title">Time to leave the phone outside</string>
+    <string name="method_notif_bedroom_text">Charge it outside the bedroom. It will still be there tomorrow.</string>
+    <string name="method_notif_pause_title">Your pause is over</string>
+    <string name="method_notif_pause_text">If you still want to open %1$s, you can now. If the urge passed, even better.</string>
+    <string name="method_notif_pact_title">Your pact\'s deadline has passed</string>
+    <string name="method_notif_pact_text">Did you keep «%1$s»? Tell Momentum and the person you agreed it with.</string>
+    <string name="method_notif_block_title">«%1$s» is starting</string>
+    <string name="method_notif_block_text">This is the time you set aside in your week.</string>
+
+    <string name="method_hub_title">Your method</string>
+    <string name="method_hub_intro">Four steps in order: understand what you feel before you get distracted, make time for what matters, remove the triggers you don\'t need, and decide in advance with pacts.</string>
+    <string name="method_hub_now_active">Now: %1$s, until %2$s</string>
+    <string name="method_hub_now_next">Next: %1$s at %2$s</string>
+    <string name="method_hub_now_empty">No block right now</string>
+    <plurals name="method_hub_now_protecting">
+        <item quantity="one">Momentum covers %d slot-machine app until it ends.</item>
+        <item quantity="other">Momentum covers %d slot-machine apps until it ends.</item>
+    </plurals>
+    <string name="method_hub_now_no_slots">The block is protected, but you haven\'t marked any app as a slot machine yet.</string>
+    <string name="method_hub_now_open">This block doesn\'t block anything: it was in your plan.</string>
+    <string name="method_hub_now_hint">Protect the next hour or plan your week so Momentum knows what to guard.</string>
+    <string name="method_hub_protect_now">Protect now</string>
+    <string name="method_hub_end_now">End now</string>
+    <string name="method_hub_log_now">Log a distraction</string>
+
+    <string name="method_protect_title">Protect some time</string>
+    <string name="method_protect_body">During this time the apps you marked as slot machines are blocked.</string>
+    <string name="method_protect_minutes">Length</string>
+    <string name="method_protect_start">Start</string>
+
+    <string name="method_step1_title">What you feel before getting distracted</string>
+    <string name="method_step1_subtitle">Almost every distraction is a way to escape something uncomfortable.</string>
+    <string name="method_step2_title">Time for what matters</string>
+    <string name="method_step2_subtitle">Without a plan there is no way to know what distracted you.</string>
+    <string name="method_step3_title">Triggers from outside</string>
+    <string name="method_step3_subtitle">Keep only the notifications that serve you.</string>
+    <string name="method_step4_title">Pacts with yourself</string>
+    <string name="method_step4_subtitle">Decide today what you will do when temptation comes.</string>
+    <string name="method_life_title">In your life</string>
+    <string name="method_life_subtitle">With your family, your partner, your friends and at work.</string>
+
+    <string name="method_tool_log">Distraction log</string>
+    <plurals name="method_tool_log_sub">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="method_tool_urge">Let the urge pass</string>
+    <string name="method_tool_urge_sub">A guided exercise of a couple of minutes</string>
+    <string name="method_tool_pause">10-minute pause</string>
+    <string name="method_tool_pause_sub">Before you open a slot machine, Momentum asks you to wait</string>
+    <string name="method_tool_pause_needs_slots">First mark your slot-machine apps in the phone clean-up</string>
+    <string name="method_tool_pause_needs_overlay">Turn on «Display over other apps» in Permissions so the pause can appear</string>
+    <string name="method_tool_challenge">Make the task more interesting</string>
+    <string name="method_tool_challenge_sub">A challenge, a constraint or a question</string>
+    <string name="method_tool_values">Your values and your why</string>
+    <string name="method_tool_values_sub">Who you want to be in each area of your life</string>
+    <string name="method_tool_week">Your planned week</string>
+    <plurals name="method_tool_week_sub">
+        <item quantity="one">%d block</item>
+        <item quantity="other">%d blocks</item>
+    </plurals>
+    <string name="method_tool_review">Weekly review</string>
+    <string name="method_tool_review_sub">Fifteen minutes to look back and adjust</string>
+    <string name="method_tool_people">Important people</string>
+    <string name="method_tool_people_sub">Who you want to see and how often</string>
+    <plurals name="method_tool_people_overdue">
+        <item quantity="one">%d person is waiting for time with you</item>
+        <item quantity="other">%d people are waiting for time with you</item>
+    </plurals>
+    <string name="method_tool_cleanup">Clean up your phone</string>
+    <string name="method_tool_cleanup_sub">%1$d of 4 steps done</string>
+    <string name="method_tool_notifications">Review notifications</string>
+    <plurals name="method_tool_notifications_sub">
+        <item quantity="one">%d app reviewed</item>
+        <item quantity="other">%d apps reviewed</item>
+    </plurals>
+    <string name="method_tool_sign">Focus sign</string>
+    <string name="method_tool_sign_sub">So people don\'t interrupt you</string>
+    <string name="method_tool_read_later">Read later</string>
+    <plurals name="method_tool_read_later_sub">
+        <item quantity="one">%d saved link</item>
+        <item quantity="other">%d saved links</item>
+    </plurals>
+    <string name="method_tool_pacts">Pacts</string>
+    <string name="method_tool_pacts_sub">Effort, price and identity</string>
+    <plurals name="method_tool_pacts_due">
+        <item quantity="one">%d pact is waiting for your answer</item>
+        <item quantity="other">%d pacts are waiting for your answer</item>
+    </plurals>
+    <string name="method_tool_ritual">Morning ritual</string>
+    <string name="method_tool_ritual_sub">Remember who you have decided to be</string>
+    <string name="method_tool_life">Family, partner and work</string>
+    <string name="method_tool_life_sub">Agreements, time together and switching off</string>
+    <string name="method_tool_lessons">Lessons</string>
+    <string name="method_tool_lessons_sub">Seven short ideas, each with its tool</string>
+
+    <string name="method_today_start">Plan your week</string>
+    <string name="method_today_hint">Decide in advance how you will use your time and Momentum will protect it.</string>
+    <string name="method_today_pact_due">Your pact is due: «%1$s». Did you keep it?</string>
+    <string name="method_today_plan">Plan</string>
+    <string name="method_today_open">Open</string>
+
+    <string name="method_log_title">Distraction log</string>
+    <string name="method_log_intro">Write down when you got distracted and what you felt right before. After a few days of notes you will see what really pushes you, and that is what you can change.</string>
+    <string name="method_log_add">New entry</string>
+    <string name="method_log_sheet_title">What just happened?</string>
+    <string name="method_log_what">What you did instead of the plan</string>
+    <string name="method_log_what_hint">For example: opened Instagram</string>
+    <string name="method_log_feeling">What you felt</string>
+    <string name="method_log_cause">Where it came from</string>
+    <string name="method_log_idea">What you will try next time</string>
+    <string name="method_log_idea_own">Or write your own idea</string>
+    <string name="method_log_save">Save entry</string>
+    <string name="method_log_kind_note">This is not a list of failures. Getting distracted is human; noticing it gives you options.</string>
+    <string name="method_log_week_title">This week</string>
+    <string name="method_log_week_count">entries</string>
+    <string name="method_log_week_top_feeling">Most frequent: %1$s (%2$d times).</string>
+    <string name="method_log_week_try">Try: %1$s.</string>
+    <string name="method_log_empty">No entries yet. Next time you catch yourself distracted, write it down right away: you remember the feeling better.</string>
+    <string name="method_log_untitled">No description</string>
+    <string name="method_log_urge_change">Urge from %1$d to %2$d</string>
+    <string name="method_log_next_time">Next time: %1$s</string>
+
+    <string name="method_urge_title">Let the urge pass</string>
+    <string name="method_urge_step1">Name what you feel and say how strong it is. Fighting an urge tends to feed it; looking at it with curiosity tends to calm it.</string>
+    <string name="method_urge_strength_before">Urge strength now: %1$d out of 10</string>
+    <string name="method_urge_step2">Where do you feel it in your body?</string>
+    <string name="method_urge_place_chest">Chest</string>
+    <string name="method_urge_place_stomach">Stomach</string>
+    <string name="method_urge_place_hands">Hands</string>
+    <string name="method_urge_place_head">Head</string>
+    <string name="method_urge_place_throat">Throat</string>
+    <string name="method_urge_place_none">I don\'t know</string>
+    <string name="method_urge_describe">Say it as if you were watching from outside: «I notice something in my %1$s and I want to grab the phone».</string>
+    <string name="method_urge_step3">Breathe slowly and watch the urge rise and fall, like a wave. You don\'t have to do anything with it.</string>
+    <string name="method_urge_stream">If it helps, picture each thought as a leaf falling into a river and drifting away.</string>
+    <string name="method_urge_inhale">Breathe in</string>
+    <string name="method_urge_exhale">Let it out</string>
+    <string name="method_urge_breath_count">Breath %1$d of %2$d</string>
+    <string name="method_urge_skip_breathing">I\'m ready</string>
+    <string name="method_urge_step4">How strong is it now?</string>
+    <string name="method_urge_strength_after">Urge strength now: %1$d out of 10</string>
+    <string name="method_urge_result_down">It went from %1$d to %2$d. You let it pass.</string>
+    <string name="method_urge_result_same">It\'s the same, and that\'s fine. You can wait 10 more minutes before deciding.</string>
+    <string name="method_urge_result_up">It went up. That happens. Give yourself a break and try again later, without judging yourself.</string>
+    <string name="method_urge_save">Save and finish</string>
+    <string name="method_urge_history">Your last times</string>
+    <string name="method_urge_entry_label">Urge exercise</string>
+
+    <string name="method_challenge_title">Make the task more interesting</string>
+    <string name="method_challenge_intro">When a task bores you, rewarding yourself or running away doesn\'t help. What works is paying closer attention: give it a challenge, a game rule or a question you want answered.</string>
+    <string name="method_challenge_task">The task</string>
+    <string name="method_challenge_task_hint">For example: answer client emails</string>
+    <string name="method_challenge_beat_time">Beat my time</string>
+    <string name="method_challenge_constraint">With a constraint</string>
+    <string name="method_challenge_question">Answer a question</string>
+    <string name="method_challenge_beat_time_hint">What will you do to go faster than last time?</string>
+    <string name="method_challenge_constraint_hint">What rule will you set? For example: every email in three sentences</string>
+    <string name="method_challenge_question_hint">What do you want to find out while doing it?</string>
+    <string name="method_challenge_best">Your best time: %1$s</string>
+    <string name="method_challenge_start">Start</string>
+    <string name="method_challenge_insight">What did you discover?</string>
+    <string name="method_challenge_finish">Finish</string>
+    <string name="method_challenge_history">Past challenges</string>
+
+    <string name="method_values_title">Your values and your why</string>
+    <string name="method_values_intro">Before deciding what to do, decide who you want to be. Values aren\'t ticked off like tasks: they guide you. Then give each area some hours.</string>
+    <string name="method_values_why_title">Your why</string>
+    <string name="method_values_why_body">Who or what do you want to give more attention to? You will see it every time Momentum covers an app.</string>
+    <string name="method_values_why_label">My why</string>
+    <string name="method_values_why_hint">For example: really being with my daughter in the evenings</string>
+    <string name="method_values_label">How I want to be here</string>
+    <string name="method_values_hours">Hours per week</string>
+    <string name="method_values_planned">Planned: %1$d h of %2$d h</string>
+    <string name="method_values_to_week">Put it in my week</string>
+
+    <string name="method_week_title">Your planned week</string>
+    <string name="method_week_intro">Split your week into blocks. A distraction is leaving the plan, not using an app: watching a show in your leisure block doesn\'t count as a distraction.</string>
+    <string name="method_week_no_slots">For a protected block to block anything, first mark which apps are slot machines.</string>
+    <string name="method_week_classify">Mark my slot-machine apps</string>
+    <string name="method_week_day_empty">Nothing planned this day. An unplanned gap is where distraction decides for you.</string>
+    <string name="method_week_block_sub">%1$s to %2$s · %3$s · %4$s</string>
+    <string name="method_week_protected">protected</string>
+    <string name="method_week_open">open</string>
+    <string name="method_week_template">Start with a sample week</string>
+    <string name="method_week_template_note">It\'s only a starting point: sleep, exercise, deep work, two slots for email, family dinner and leisure. Change it to fit you.</string>
+    <string name="method_week_summary">Week summary</string>
+    <string name="method_week_free">%1$d waking hours with nothing planned</string>
+    <string name="method_week_notify">Notify me when each block starts</string>
+    <string name="method_week_notify_sub">A notification that serves you, not an app</string>
+    <string name="method_week_share">Share my week</string>
+    <string name="method_week_share_header">This is how my week is organized:</string>
+    <string name="method_week_add">New block</string>
+    <string name="method_week_edit">Edit block</string>
+    <string name="method_week_label">What you\'ll do</string>
+    <string name="method_week_label_hint">For example: write the report</string>
+    <string name="method_week_domain">Area</string>
+    <string name="method_week_mode">Block type</string>
+    <string name="method_week_days">Days</string>
+    <string name="method_week_start">Starts</string>
+    <string name="method_week_end">Ends</string>
+    <string name="method_week_crosses_midnight">Ends the next day.</string>
+    <string name="method_week_protect">Protect this block</string>
+    <string name="method_week_protect_sub">Slot-machine apps are blocked while it lasts</string>
+    <string name="method_template_sleep">Sleep</string>
+    <string name="method_template_deep">Deep work</string>
+    <string name="method_template_mail">Email and messages</string>
+    <string name="method_template_exercise">Exercise</string>
+    <string name="method_template_family">Family dinner</string>
+    <string name="method_template_leisure">Leisure</string>
+    <string name="method_template_weekend">Sunday plan</string>
+
+    <string name="method_review_title">Weekly review</string>
+    <string name="method_review_intro">Treat each week as an experiment, with curiosity and without harshness. Momentum brings the data; the conclusions are yours.</string>
+    <string name="method_review_last_week">Last week</string>
+    <string name="method_review_this_week">This week</string>
+    <string name="method_review_week_of">Week of %1$s</string>
+    <string name="method_review_entries">entries</string>
+    <string name="method_review_attempts">attempts in blocks</string>
+    <string name="method_review_ritual_days">ritual days</string>
+    <string name="method_review_causes">Inside: %1$d · Pings or people: %2$d · Plan: %3$d</string>
+    <string name="method_review_causes_hint">What comes from inside is handled with the pause and the exercise; pings, in the phone clean-up; and plan failures, by adjusting the week.</string>
+    <string name="method_review_feelings">What you felt most: %1$s</string>
+    <plurals name="method_review_attempts_block">
+        <item quantity="one">%1$d attempt to open a slot machine during «%2$s»</item>
+        <item quantity="other">%1$d attempts to open a slot machine during «%2$s»</item>
+    </plurals>
+    <string name="method_review_pacts">Pacts kept: %1$d · not kept: %2$d</string>
+    <string name="method_review_reads">You saved %1$d links and read %2$d</string>
+    <plurals name="method_review_urge_drops">
+        <item quantity="one">You let the urge pass %d time</item>
+        <item quantity="other">You let the urge pass %d times</item>
+    </plurals>
+    <string name="method_review_empty">No data this week. Log your distractions and plan blocks so there is something to review.</string>
+    <string name="method_review_people">You need time with: %1$s</string>
+    <string name="method_review_people_sub">Save them a slot in your next week</string>
+    <string name="method_review_q1_title">Reflect</string>
+    <string name="method_review_q1">When did you do what you planned, and when not? Why?</string>
+    <string name="method_review_q2_title">Refine</string>
+    <string name="method_review_q2">What will you change in your week to live more the way you want?</string>
+    <string name="method_review_save">Save my review</string>
+    <string name="method_review_edit_week">Adjust my week</string>
+    <string name="method_review_reminder_title">Reminder</string>
+    <string name="method_review_reminder">Remind me to review</string>
+    <string name="method_review_reminder_sub">%1$s at %2$s</string>
+    <string name="method_review_reminder_time">Time</string>
+    <string name="method_review_past">Past reviews</string>
+
+    <string name="method_people_title">Important people</string>
+    <string name="method_people_intro">The people you love most often get whatever time is left over. Say who you want to see and how often; Momentum will tell you when someone is running short of time with you.</string>
+    <string name="method_people_name">Name</string>
+    <string name="method_people_every">Every %1$d days</string>
+    <string name="method_people_add">Add</string>
+    <string name="method_people_never">No time together yet</string>
+    <string name="method_people_today">Today</string>
+    <plurals name="method_people_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <string name="method_people_mark">Mark time with %1$s today</string>
+    <string name="method_people_reserve">Save them time in my week</string>
+    <string name="method_jar_title">Plan jar</string>
+    <string name="method_jar_subtitle">Draw one at random when you don\'t know what to do together.</string>
+    <string name="method_jar_draw">Draw a plan</string>
+    <string name="method_jar_add">New plan</string>
+    <string name="method_jar_add_button">Put it in the jar</string>
+
+    <string name="method_cleanup_title">Clean up your phone</string>
+    <string name="method_cleanup_intro">Four steps that take less than an hour. Whatever stays on your phone should help you do what you planned.</string>
+    <string name="method_cleanup_progress">%1$d of 4 steps done</string>
+    <string name="method_cleanup_remove_chip">Remove</string>
+    <string name="method_cleanup_replace_chip">Move off the phone</string>
+    <string name="method_cleanup_arrange_chip">Arrange</string>
+    <string name="method_cleanup_reclaim_chip">Notifications</string>
+    <string name="method_cleanup_remove_title">Remove what you don\'t use</string>
+    <string name="method_cleanup_remove_body">These apps haven\'t been opened for more than 30 days. Every extra icon is one more invitation to wander off.</string>
+    <string name="method_cleanup_remove_none">No forgotten apps, or the usage permission is missing so we can\'t tell.</string>
+    <string name="method_cleanup_remove_row">Not opened in 30 days. Tap to uninstall it.</string>
+    <string name="method_cleanup_replace_title">Move off the phone what pulls you out of the moment</string>
+    <string name="method_cleanup_replace_body">You don\'t have to quit an app you like: just change where and when you use it.</string>
+    <string name="method_cleanup_replace_computer">Use it on the computer, in its block</string>
+    <string name="method_cleanup_replace_computer_sub">Social media on the laptop, at a planned time, not whenever the phone calls you.</string>
+    <string name="method_cleanup_replace_watch">Check the time on a watch</string>
+    <string name="method_cleanup_replace_watch_sub">Unlocking to see the time opens the door to many distractions.</string>
+    <string name="method_cleanup_replace_row">Tap to uninstall it and use it elsewhere</string>
+    <string name="method_cleanup_replace_none">First mark your slot machines in «Arrange».</string>
+    <string name="method_cleanup_arrange_title">Arrange your apps</string>
+    <string name="method_cleanup_arrange_body">Tools: for specific tasks. Aspirations: what you want to do more. Slot machines: the ones you open and get lost in. Slot machines are what Momentum blocks in your protected blocks and in the pause.</string>
+    <string name="method_cleanup_arrange_too_many">You have %1$d tools. With %2$d at most, your home screen stays essential.</string>
+    <string name="method_cleanup_arrange_suggest">Suggest</string>
+    <string name="method_cleanup_arrange_minimal">Minimal phone</string>
+    <string name="method_cleanup_reclaim_title">Take back control of notifications</string>
+    <string name="method_cleanup_reclaim_body">This is the step that changes your day the most. Go app by app and decide what can make a sound and what can show up.</string>
+    <string name="method_cleanup_reclaim_dnd">Schedule Do Not Disturb</string>
+    <string name="method_cleanup_reclaim_dnd_sub">For your focus blocks and the night, letting through only who you choose</string>
+    <string name="method_cleanup_reclaim_rule">A simple rule: only calls and messages from people make a sound; messaging apps show a badge without sound; everything else is silent. Repeat it every time you install an app.</string>
+    <string name="method_cleanup_mark_done">Mark this step as done</string>
+    <string name="method_cleanup_step_done">Step done</string>
+
+    <string name="method_notif_title">Review notifications</string>
+    <string name="method_notif_intro">For each notification, one question: is it serving me, or am I serving it? If it brings you closer to your plan, it stays. If it pulls you away, it goes silent.</string>
+    <string name="method_notif_profiles">Momentum can\'t change other apps\' notifications for you, but it takes you to each app\'s settings and records what you decided.</string>
+    <plurals name="method_notif_progress">
+        <item quantity="one">%1$d of %2$d app reviewed</item>
+        <item quantity="other">%1$d of %2$d apps reviewed</item>
+    </plurals>
+    <string name="method_notif_new_apps">Installed since your last review</string>
+    <string name="method_notif_pending">To review</string>
+    <string name="method_notif_done">Already reviewed</string>
+    <string name="method_notif_open">Open notifications for %1$s</string>
+    <string name="method_notif_serves">It serves me</string>
+    <string name="method_notif_serves_not">I serve it</string>
+
+    <string name="method_sign_title">Focus sign</string>
+    <string name="method_sign_intro">A clear signal makes whoever was about to interrupt think twice. Leave the phone in view with the sign; while it lasts, slot machines are blocked.</string>
+    <string name="method_sign_message">Sign message</string>
+    <string name="method_sign_default">I\'m focusing</string>
+    <string name="method_sign_show">Show the sign</string>
+    <string name="method_sign_back_at">Back at %1$s</string>
+    <string name="method_sign_close">Remove the sign</string>
+    <string name="method_sign_block_label">Focus</string>
+    <string name="method_sign_share">Let people know I\'m unavailable</string>
+    <string name="method_sign_share_text">I\'m in a focus session. I\'ll reply at %1$s.</string>
+    <string name="method_sign_buddy">Invite someone to focus with me</string>
+    <string name="method_sign_buddy_sub">Working alongside someone helps you not give up</string>
+    <string name="method_sign_buddy_text">I\'m going to focus from %1$s to %2$s. Want to join and tell each other how it went afterwards?</string>
+    <string name="method_sign_note">Explain to your family or coworkers what the sign means. Once they understand, they tend to respect it, and even copy it.</string>
+
+    <string name="method_read_title">Read later</string>
+    <string name="method_read_intro">An article in the middle of a task is a door to something else. Save it and read it at the right time.</string>
+    <string name="method_read_how">From the browser or any app, tap Share and choose «Read later in Momentum». The link is saved without taking you away from what you were doing.</string>
+    <string name="method_read_paste">Paste a link</string>
+    <string name="method_read_save">Save</string>
+    <string name="method_read_too_many">You have %1$d unread links. If they don\'t have a slot in your week, the list becomes another distraction.</string>
+    <string name="method_read_bundle">Pair it with something you already do</string>
+    <string name="method_read_bundle_sub">Listen to what you saved while you walk or work out: the reward of one pushes the other.</string>
+    <string name="method_read_empty">Nothing saved yet.</string>
+    <string name="method_read_pending">To read (%1$d)</string>
+    <string name="method_read_done">Read</string>
+    <string name="method_read_open">Open %1$s</string>
+    <string name="method_read_mark">Mark as read</string>
+    <string name="method_read_share_label">Read later in Momentum</string>
+    <string name="method_read_share_saved">Saved to read later</string>
+    <string name="method_read_share_dup">You already saved it</string>
+    <string name="method_read_share_no_link">I couldn\'t find a link to save</string>
+
+    <string name="method_pacts_title">Pacts</string>
+    <string name="method_pacts_intro">A pact is a decision you make with a clear head for the moment when you won\'t have one. They work best once you have dealt with what you feel, planned your week and removed the triggers you don\'t need.</string>
+    <string name="method_pact_due_title">Did you keep «%1$s»?</string>
+    <string name="method_pact_due_body">What was at stake: %1$s, with %2$s.</string>
+    <string name="method_pact_kept">Yes, I kept it</string>
+    <string name="method_pact_broken">Not this time</string>
+    <string name="method_pact_kind_title">That\'s okay</string>
+    <string name="method_pact_kind_body">Punishing yourself only strengthens the urge to escape. Look at what happened, adjust the plan and give yourself another chance.</string>
+    <string name="method_pact_retry">Make a new pact</string>
+    <string name="method_pact_log_why">Log what distracted me</string>
+    <string name="method_identity_title">Identity pact</string>
+    <string name="method_identity_subtitle">Who you are weighs more than what you forbid yourself. «I don\'t do that» holds better than «I can\'t».</string>
+    <string name="method_identity_option1">I am indistractable</string>
+    <string name="method_identity_option2">I am someone who does what I plan</string>
+    <string name="method_identity_option3">I am someone who is present</string>
+    <string name="method_identity_label">Who I have decided to be</string>
+    <string name="method_identity_rules_title">What I don\'t do</string>
+    <string name="method_identity_rules_hint">Write it in the first person and in the present tense.</string>
+    <string name="method_identity_rule_add">New rule</string>
+    <string name="method_identity_rule_hint">For example: I don\'t check my phone at the table</string>
+    <string name="method_identity_rule_button">Add rule</string>
+    <string name="method_effort_title">Effort pacts</string>
+    <string name="method_effort_subtitle">Make what you don\'t want to do harder. It isn\'t a wall: it\'s one extra step that lets you think it over.</string>
+    <string name="method_effort_focus">Focus session with blocking</string>
+    <string name="method_effort_focus_sub">A timer that covers your apps until it ends</string>
+    <string name="method_effort_nuclear">Nuclear mode</string>
+    <string name="method_effort_nuclear_sub">For when you really want to tie yourself down for weeks</string>
+    <string name="method_effort_buddy">Focus with someone</string>
+    <string name="method_effort_buddy_sub">Knowing someone else is working with you helps when you falter</string>
+    <string name="method_price_title">Price pact</string>
+    <string name="method_price_subtitle">Make getting distracted cost something you\'d hate to lose. You agree it with another person, who enforces it.</string>
+    <string name="method_price_warnings">Use it well: only for short tasks (hours or a few days); only if you can switch off what distracts you; committing feels a bit scary, and that\'s normal; and if you tend to punish yourself, start with the other pacts.</string>
+    <string name="method_price_new">New price pact</string>
+    <string name="method_price_task">What you will do</string>
+    <string name="method_price_task_hint">For example: two hours of writing without distractions</string>
+    <string name="method_price_stake">What you lose if you don\'t</string>
+    <string name="method_price_stake_hint">For example: 20 dollars</string>
+    <string name="method_price_partner">Who you agree it with</string>
+    <string name="method_price_partner_hint">The person who gets the stake if you don\'t follow through</string>
+    <string name="method_price_deadline">Deadline</string>
+    <string name="method_price_triggers_off">I can switch off what distracts me during this task</string>
+    <string name="method_price_err_task">Write what you will do.</string>
+    <string name="method_price_err_stake">Write what you lose if you don\'t.</string>
+    <string name="method_price_err_partner">Write who you agree it with.</string>
+    <string name="method_price_err_soon">The deadline is too short: allow at least an hour.</string>
+    <string name="method_price_err_long">One week at most: a long pact ends up feeling like punishment.</string>
+    <string name="method_price_err_triggers">If you can\'t switch off what distracts you, this pact isn\'t right for this task.</string>
+    <string name="method_price_no_money">Momentum doesn\'t charge or move money. It only reminds you of the deadline and asks how it went.</string>
+    <string name="method_price_seal">Seal the pact</string>
+    <string name="method_price_active">In progress</string>
+    <string name="method_price_row">Until %1$s · %2$s with %3$s</string>
+    <plurals name="method_price_history">
+        <item quantity="one">%1$d of %2$d pact kept</item>
+        <item quantity="other">%1$d of %2$d pacts kept</item>
+    </plurals>
+
+    <string name="method_ritual_title">Morning ritual</string>
+    <string name="method_ritual_intro">One minute before you start: who you have decided to be, a phrase of your own and three breaths. There is no streak to lose.</string>
+    <string name="method_ritual_no_identity">You haven\'t written who you want to be yet</string>
+    <string name="method_ritual_next_mantra">Another phrase</string>
+    <string name="method_ritual_breaths_hint">Three slow breaths</string>
+    <string name="method_ritual_breathing">Breath %1$d of 3</string>
+    <string name="method_ritual_breaths_done">Done. Start with what you planned.</string>
+    <string name="method_ritual_breathe">Breathe</string>
+    <string name="method_ritual_start_day">Start my day</string>
+    <string name="method_ritual_done_today">Done today</string>
+    <string name="method_ritual_set_identity">Write who I want to be</string>
+    <string name="method_ritual_mantras_title">Your phrases</string>
+    <string name="method_ritual_mantras_sub">Short phrases that remind you what matters.</string>
+    <string name="method_ritual_using_defaults">Until you write your own, some examples are used.</string>
+    <string name="method_ritual_add_mantra">New phrase</string>
+    <string name="method_ritual_add_button">Add phrase</string>
+    <string name="method_ritual_reminder">Remind me of the ritual</string>
+    <string name="method_ritual_reminder_sub">Every day at %1$s</string>
+
+    <string name="method_life_intro">The same ideas work with others: talk about people, not devices; set aside time together; and agree on rules instead of imposing them.</string>
+    <string name="method_life_added">Added to your week: «%1$s».</string>
+    <string name="method_life_family">With your kids</string>
+    <string name="method_life_family_sub">Help them learn to handle distraction themselves: it\'s a skill for life.</string>
+    <string name="method_family_title">Screen agreement</string>
+    <string name="method_family_intro">Let the child answer: how much feels right, how they will stick to it and what you\'ll do if they don\'t. A limit of their own is respected far more than an imposed one.</string>
+    <string name="method_family_name">Name</string>
+    <string name="method_family_minutes">Screen time per day</string>
+    <string name="method_family_how">How will you stick to it?</string>
+    <string name="method_family_how_hint">For example: I set a timer myself</string>
+    <string name="method_family_if_not">What do we do if it isn\'t kept?</string>
+    <string name="method_family_if_not_hint">For example: we talk it over again together</string>
+    <string name="method_family_review_every">Review it every</string>
+    <string name="method_family_save">Save the agreement</string>
+    <string name="method_family_summary">%1$s: %2$d min a day. Sticks to it like this: %3$s. If not: %4$s. You review it every %5$d weeks.</string>
+    <string name="method_family_review">Review the agreement</string>
+    <string name="method_life_meal">Phone-free dinner</string>
+    <string name="method_life_meal_sub">Adds a daily block from 20:00 to 21:00 with slot machines blocked</string>
+    <string name="method_life_meal_label">Phone-free dinner</string>
+    <string name="method_life_sunday">Sunday plan</string>
+    <string name="method_life_sunday_sub">Three hours every Sunday; each week someone different organizes it</string>
+    <string name="method_life_sunday_label">Sunday plan</string>
+    <string name="method_life_readiness">Before the first smartphone</string>
+    <string name="method_life_readiness_sub">Like learning to swim: start in the shallow end. Tick what they can already do.</string>
+    <string name="method_life_readiness_ready">They know how to protect themselves from unneeded triggers. They can take the next step.</string>
+    <string name="method_life_people">With your partner and friends</string>
+    <string name="method_life_people_sub">Distraction spreads at the table. So can the opposite.</string>
+    <string name="method_life_presence">Presence mode</string>
+    <string name="method_life_presence_sub">Protects the next two hours while you\'re with someone</string>
+    <string name="method_life_date">A night for the two of you</string>
+    <string name="method_life_date_sub">Adds a block on Fridays from 20:00 to 23:00</string>
+    <string name="method_life_date_label">Date night</string>
+    <string name="method_life_bedroom">Phone-free bedroom</string>
+    <string name="method_life_bedroom_sub">A reminder at %1$s to leave it charging outside</string>
+    <string name="method_life_curfew">Night-time curfew</string>
+    <string name="method_life_curfew_sub">Block apps at bedtime from the sleep window</string>
+    <string name="method_life_kind_question">If someone pulls out their phone while you\'re together, try asking warmly: «I see you\'re on your phone, is everything okay?». If it\'s urgent, they can deal with it; if not, they usually put it away.</string>
+    <string name="method_life_work">At work</string>
+    <string name="method_life_work_sub">Checking messages all the time feels like control, not progress.</string>
+    <string name="method_email_title">How much does email cost you?</string>
+    <string name="method_email_messages">Messages per day</string>
+    <string name="method_email_minutes">Minutes per message</string>
+    <string name="method_email_result">%1$d h %2$d min a day, counting the time to refocus</string>
+    <string name="method_email_tips">To lower it: send less (every message brings replies), schedule sending for when it\'s actually needed, unsubscribe from what you don\'t read, and open each email only twice: once to decide when to reply and once to reply.</string>
+    <string name="method_life_mail_windows">Email and message windows</string>
+    <string name="method_life_mail_windows_sub">Two or three blocks a day; outside them, your focus blocks block the rest</string>
+    <string name="method_life_disconnect">Switch-off hours</string>
+    <string name="method_life_disconnect_sub">Limit work apps outside your working day with digital fasting</string>
+    <string name="method_life_night">Propose a night off to your team</string>
+    <string name="method_life_night_sub">A message to start the conversation with your boss or team</string>
+    <string name="method_life_night_share">Proposal: everyone on the team gets one night a week without work messages, known to all in advance. We meet for 15 minutes each week to see what gets in the way and what we change. Shall we try it for a month?</string>
+    <string name="method_life_meetings">In meetings: no agenda, no meeting; ideas are thought through beforehand and separately; and phones stay out except the presenter\'s laptop.</string>
+
+    <string name="method_lessons_intro">The ideas of the method in seven short lessons. Each one ends with the tool that puts it into practice.</string>
+    <string name="method_lesson1_title">Every distraction escapes something</string>
+    <string name="method_lesson1_summary">The phone is the means; the cause comes before it.</string>
+    <string name="method_lesson1_action">Open my log</string>
+    <string name="method_lesson2_title">An urge is a wave</string>
+    <string name="method_lesson2_summary">If you don\'t fight it, it rises, peaks and falls.</string>
+    <string name="method_lesson2_action">Try the exercise</string>
+    <string name="method_lesson3_title">No plan, no distraction</string>
+    <string name="method_lesson3_summary">You can only be distracted from something you decided to do.</string>
+    <string name="method_lesson3_action">Plan my week</string>
+    <string name="method_lesson4_title">Does it serve you, or do you serve it?</string>
+    <string name="method_lesson4_summary">The question for every notification, app and channel.</string>
+    <string name="method_lesson4_action">Clean up my phone</string>
+    <string name="method_lesson5_title">Decide before the temptation</string>
+    <string name="method_lesson5_summary">Effort, price and identity pacts.</string>
+    <string name="method_lesson5_action">See my pacts</string>
+    <string name="method_lesson6_title">With kids, agreements rather than punishments</string>
+    <string name="method_lesson6_summary">They need to feel that they choose, that they improve and that they matter.</string>
+    <string name="method_lesson6_action">Make an agreement</string>
+    <string name="method_lesson7_title">Attention is contagious too</string>
+    <string name="method_lesson7_summary">At the table, in bed and at work.</string>
+    <string name="method_lesson7_action">See the tools</string>
+
+    <string-array name="method_lesson1_points">
+        <item>Almost everything we do aims to relieve some discomfort: boredom, stress, loneliness, tiredness. Opening an app is a quick way not to feel it.</item>
+        <item>That\'s why removing the phone isn\'t enough: if the discomfort stays, another way to escape shows up.</item>
+        <item>Feeling dissatisfied is normal and even useful. The problem isn\'t feeling it, but escaping it without noticing.</item>
+        <item>When you catch yourself distracted, write down the time, what you were doing and what you felt just before. In a few days you will see your pattern.</item>
+    </string-array>
+    <string-array name="method_lesson2_points">
+        <item>Trying not to think about something makes you think about it more. The same goes for urges.</item>
+        <item>Better to observe them: where you feel them, how they change. Describe them as if you were someone else.</item>
+        <item>Give yourself permission to give in, but in ten minutes. Often, after that time, you no longer want to.</item>
+        <item>Watch out for in-between moments (waiting, switching tasks, moving from place to place): that\'s where «just a second» stretches out.</item>
+        <item>And talk to yourself kindly. Believing you have no willpower is what drains it most.</item>
+    </string-array>
+    <string-array name="method_lesson3_points">
+        <item>A to-do list says what to do, but not when. A block calendar does.</item>
+        <item>Start with your values in three areas: you, your relationships and your work. Then share out the hours.</item>
+        <item>Plan your leisure too. Watching a show isn\'t a distraction if it was in your plan; checking email at dinner is.</item>
+        <item>Put your own time first: sleep, movement, thinking. You control showing up, not what comes out of it.</item>
+        <item>Every week, fifteen minutes: when did I keep my plan and when not? What do I change? Like an experiment, without harshness.</item>
+    </string-array>
+    <string-array name="method_lesson4_points">
+        <item>A notification you don\'t answer still costs you attention; so does having the phone in sight.</item>
+        <item>Ask every trigger whether it serves you or you serve it. If it doesn\'t bring you closer to your plan, out it goes.</item>
+        <item>Clean up your phone: remove what you don\'t use, move off it what pulls you out of the moment, arrange it by tools and aspirations, and decide what can make a sound.</item>
+        <item>On the desktop, in email and in chats, the same: fewer inputs, at fixed times and with fewer people.</item>
+    </string-array>
+    <string-array name="method_lesson5_points">
+        <item>With a clear head you can make decisions that protect you when you won\'t have one.</item>
+        <item>Effort: make what you don\'t want to do cost one more step (a wait, a block, working alongside someone).</item>
+        <item>Price: make distraction cost something you\'d hate to lose. Only for short tasks, and only if you can switch off what distracts you.</item>
+        <item>Identity: decide who you are. «I don\'t do that» weighs more than «I can\'t».</item>
+        <item>Pacts are the last line of defence: they work best after dealing with what you feel, planning and cleaning up.</item>
+    </string-array>
+    <string-array name="method_lesson6_points">
+        <item>Blaming the screen is convenient, but it often hides another cause.</item>
+        <item>Kids look on screens for what they lack offline: feeling that they choose, that they get better at something and that they matter to someone.</item>
+        <item>Plan their week together, screen time included, and let them set their own limits.</item>
+        <item>Screens in shared spaces and out of the bedroom at night. The first phone, in stages.</item>
+    </string-array>
+    <string-array name="method_lesson7_points">
+        <item>A phone on the table invites others to take theirs out. The opposite habit spreads too.</item>
+        <item>Ask warmly whether everything is okay instead of scolding. It\'s usually enough.</item>
+        <item>Phones out of the bedroom and a fixed time to switch off the internet. The time you get back is for each other.</item>
+        <item>At work, if you can\'t talk about being always available, the problem is culture, not technique. Start with something small, like one night off a week.</item>
+    </string-array>
+
+    <string-array name="method_jar_seed">
+        <item>Go to a park you don\'t know</item>
+        <item>Cook something new together</item>
+        <item>Board game night</item>
+        <item>A long walk with no destination</item>
+        <item>An indoor picnic</item>
+        <item>Visit a market</item>
+        <item>Read aloud for a while</item>
+        <item>Make a craft</item>
+        <item>Watch the sunrise or sunset</item>
+        <item>Call a faraway relative together</item>
+        <item>Go for a bike ride</item>
+        <item>Invent a recipe with whatever is at home</item>
+    </string-array>
+
+    <string-array name="method_mantra_defaults">
+        <item>Today I do what I said I would do.</item>
+        <item>What I feel will pass; what I planned is still here.</item>
+        <item>First what matters, then what\'s urgent.</item>
+        <item>I am where I am.</item>
+    </string-array>
+
+    <string-array name="method_readiness_items">
+        <item>Knows how to turn on Do Not Disturb</item>
+        <item>Knows how to make the phone go silent during study hours</item>
+        <item>Puts the phone away when with family or friends</item>
+        <item>Can say which apps waste their time and why</item>
+        <item>Keeps the screen agreement for several weeks</item>
+    </string-array>
+</resources>

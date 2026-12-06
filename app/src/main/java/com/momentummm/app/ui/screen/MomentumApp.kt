@@ -60,6 +60,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.filled.Groups
 import javax.inject.Inject
 import dagger.hilt.android.AndroidEntryPoint
+import com.momentummm.app.ui.screen.method.methodGraph
 
 import androidx.compose.runtime.saveable.rememberSaveable
 
@@ -519,6 +520,9 @@ private fun MainAppContent(
                         // gamificacion, que es donde esos datos se explican.
                         onCoinsClick = {
                             navController.navigate("gamification_settings")
+                        },
+                        onOpenMethod = { route ->
+                            navController.navigate(route) { launchSingleTop = true }
                         }
                     )
                 }
@@ -909,6 +913,9 @@ private fun MainAppContent(
                         onBack = { navController.popBackStack() }
                     )
                 }
+
+                // Tu método: las herramientas basadas en «Indistraible».
+                methodGraph(navController)
             }
 
             // Destino pedido por una notificación tocada. Va DENTRO del

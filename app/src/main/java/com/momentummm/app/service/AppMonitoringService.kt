@@ -461,6 +461,14 @@ class AppMonitoringService : Service() {
                     return@withTimeoutOrNull
                 }
 
+                // VERIFICACIÓN 5.5: el método (semana planeada y pausa de 10 minutos).
+                //
+                // Va después del bloqueo diario a propósito: si la app ya agotó
+                // su límite, manda esa pantalla. Y antes del modo de enfoque y de
+                // los límites, porque un bloque protegido de la semana bloquea
+                // las «tragaperras» aunque no tengan ningún límite propio.
+                if (applyMethod(currentApp)) return@withTimeoutOrNull
+
                 // Focus Mode: bloqueo agresivo para apps en la lista negra
                 val focusModeEnabled = withContext(Dispatchers.IO) {
                     UserPreferencesRepository.getFocusModeEnabled(this@AppMonitoringService)
@@ -758,6 +766,52 @@ class AppMonitoringService : Service() {
      */
     private fun getCurrentAppUsageStats(packageName: String): Long =
         DailyUsageCalculator.foregroundMillisToday(this, packageName)
+
+    /**
+     * Aplica el método a [currentApp]. Devuelve true si la tapó.
+     *
+     * En un bloque protegido de la semana bloquea las apps marcadas como
+     * «tragaperras» y apunta el intento para la revisión semanal. Fuera de los
+     * bloques, si el usuario activó la pausa, le pide esperar diez minutos.
+     */
+    private fun applyMethod(currentApp: String): Boolean {
+        val store = com.momentummm.app.data.method.MethodStore.get(this)
+        val state = store.state.value
+        if (state.appRoles[currentApp] != com.momentummm.app.data.method.AppRole.SLOT_MACHINE) return false
+
+        val now = System.currentTimeMillis()
+        val decision = com.momentummm.app.data.method.MethodEnforcementRules.decide(
+            state = state,
+            packageName = currentApp,
+            now = now,
+            canShowPause = Settings.canDrawOverlays(this),
+        )
+        return when (decision) {
+            com.momentummm.app.data.method.MethodDecision.Allow -> false
+            is com.momentummm.app.data.method.MethodDecision.BlockForPlan -> {
+                serviceScope.launch(Dispatchers.IO) {
+                    runCatching { store.recordAttempt(currentApp, decision.block.label, now) }
+                }
+                stopFloatingTimerIfActive()
+                serviceScope.launch {
+                    blockApp(
+                        currentApp,
+                        getString(
+                            R.string.method_block_reason,
+                            decision.block.label,
+                            com.momentummm.app.data.method.MinuteFormat.hhmm(decision.block.endsAt)
+                        )
+                    )
+                }
+                true
+            }
+            is com.momentummm.app.data.method.MethodDecision.Pause -> {
+                stopFloatingTimerIfActive()
+                BlockEnforcer.enforcePause(this, currentApp, getAppName(currentApp), decision.phase)
+                true
+            }
+        }
+    }
 
     /**
      * Retira el timer flotante y limpia su estado local.

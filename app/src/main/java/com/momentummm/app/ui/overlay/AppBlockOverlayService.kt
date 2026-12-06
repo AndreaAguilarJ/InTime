@@ -63,6 +63,14 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         const val EXTRA_DAILY_LIMIT = "daily_limit"
         const val EXTRA_REASON = "block_reason"
 
+        /** Qué enseña el overlay: un bloqueo o una de las fases de la pausa de 10 minutos. */
+        const val EXTRA_MODE = "overlay_mode"
+        const val EXTRA_PAUSE_REMAINING_MS = "pause_remaining_ms"
+        const val MODE_BLOCK = "block"
+        const val MODE_PAUSE_OFFER = "pause_offer"
+        const val MODE_PAUSE_WAITING = "pause_waiting"
+        const val MODE_PAUSE_READY = "pause_ready"
+
         private const val NOTIFICATION_ID = 1003
         private const val CHANNEL_ID = "app_block_overlay_channel"
 
@@ -87,6 +95,9 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
 
     /** Paquete que el overlay está tapando ahora mismo. */
     private var currentBlockedPackage: String = ""
+
+    /** Modo que el overlay enseña ahora mismo (bloqueo o fase de la pausa). */
+    private var currentMode: String = MODE_BLOCK
 
     // Lifecycle management
     private lateinit var lifecycleRegistry: LifecycleRegistry
@@ -163,17 +174,20 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         val blockedAppName = intent?.getStringExtra(EXTRA_BLOCKED_APP_NAME) ?: "Aplicación"
         val dailyLimit = intent?.getIntExtra(EXTRA_DAILY_LIMIT, 0) ?: 0
         val reason = intent?.getStringExtra(EXTRA_REASON)
+        val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_BLOCK
+        val pauseRemaining = intent?.getLongExtra(EXTRA_PAUSE_REMAINING_MS, 0L) ?: 0L
 
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
 
         // Si ya hay un overlay para OTRA app, se recrea con los datos nuevos.
         // Antes `showOverlay` salía sin hacer nada y el overlay se quedaba
-        // mostrando información de la app anterior.
-        if (overlayView != null && currentBlockedPackage != blockedAppPackage) {
+        // mostrando información de la app anterior. Lo mismo si cambia el modo:
+        // un bloqueo del plan no puede seguir enseñando la pausa, ni al revés.
+        if (overlayView != null && (currentBlockedPackage != blockedAppPackage || currentMode != mode)) {
             removeOverlayView()
         }
 
-        showOverlay(blockedAppPackage, blockedAppName, dailyLimit, reason)
+        showOverlay(blockedAppPackage, blockedAppName, dailyLimit, reason, mode, pauseRemaining)
 
         return START_NOT_STICKY
     }
@@ -182,7 +196,9 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         blockedAppPackage: String,
         blockedAppName: String,
         dailyLimit: Int,
-        reason: String?
+        reason: String?,
+        mode: String = MODE_BLOCK,
+        pauseRemainingMs: Long = 0L,
     ) {
         if (overlayView != null) return // Ya hay un overlay activo para esta app
 
@@ -195,6 +211,7 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         }
 
         currentBlockedPackage = blockedAppPackage
+        currentMode = mode
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         // Configuración de la ventana overlay
@@ -235,13 +252,38 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
 
             setContent {
                 MomentumTheme {
-                    AppBlockOverlayContent(
-                        blockedAppName = blockedAppName,
-                        dailyLimit = dailyLimit,
-                        reason = reason,
-                        onDismiss = { navigateToHomeAndDismiss() },
-                        onOpenMomentum = { openMomentumApp() }
-                    )
+                    val methodState by methodStore.state.collectAsState()
+                    if (mode == MODE_BLOCK) {
+                        AppBlockOverlayContent(
+                            blockedAppName = blockedAppName,
+                            dailyLimit = dailyLimit,
+                            reason = reason,
+                            why = methodState.why,
+                            identity = methodState.identity,
+                            onDismiss = { navigateToHomeAndDismiss() },
+                            onOpenMomentum = { openMomentumApp() },
+                            onLogFeeling = { feeling -> logFeeling(blockedAppPackage, blockedAppName, feeling, fromPause = false) },
+                            onOpenExercise = {
+                                openMomentumApp(com.momentummm.app.notification.NotificationRoutes.METHOD_URGE)
+                            }
+                        )
+                    } else {
+                        MethodPauseOverlayContent(
+                            appName = blockedAppName,
+                            mode = mode,
+                            initialRemainingMs = pauseRemainingMs,
+                            why = methodState.why,
+                            identity = methodState.identity,
+                            onWait = { startPause(blockedAppPackage, blockedAppName) },
+                            onOpenNow = { openAfterPause(blockedAppPackage) },
+                            onSkip = { skipApp(blockedAppPackage, blockedAppName) },
+                            onGoHome = { navigateToHomeAndDismiss() },
+                            onLogFeeling = { feeling -> logFeeling(blockedAppPackage, blockedAppName, feeling, fromPause = true) },
+                            onOpenExercise = {
+                                openMomentumApp(com.momentummm.app.notification.NotificationRoutes.METHOD_URGE)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -331,9 +373,83 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         stopSelf()
     }
 
-    private fun openMomentumApp() {
+    // ── Acciones del método desde el overlay ────────────────────────────────
+
+    private val methodStore by lazy { com.momentummm.app.data.method.MethodStore.get(this) }
+
+    private fun logFeeling(
+        packageName: String,
+        appName: String,
+        feeling: com.momentummm.app.data.method.Feeling,
+        fromPause: Boolean,
+    ) {
+        serviceScope.launch(Dispatchers.IO) {
+            runCatching {
+                methodStore.logEntry(
+                    com.momentummm.app.data.method.DistractionEntry(
+                        id = com.momentummm.app.data.method.MethodStore.newId(),
+                        at = System.currentTimeMillis(),
+                        what = appName,
+                        packageName = packageName,
+                        feeling = feeling,
+                        cause = com.momentummm.app.data.method.TriggerCause.INTERNAL,
+                        source = if (fromPause) com.momentummm.app.data.method.EntrySource.PAUSE
+                        else com.momentummm.app.data.method.EntrySource.BLOCK_SCREEN,
+                    )
+                )
+            }
+        }
+    }
+
+    /** «Esperar 10 minutos»: empieza la pausa, avisa al terminar y saca al usuario. */
+    private fun startPause(packageName: String, appName: String) {
+        serviceScope.launch {
+            val now = System.currentTimeMillis()
+            runCatching {
+                methodStore.startPause(packageName, now)
+                com.momentummm.app.data.method.MethodReminders.schedulePauseReady(
+                    this@AppBlockOverlayService, packageName, appName,
+                    now + com.momentummm.app.data.method.PausePolicy.WAIT_MS
+                )
+            }
+            withContext(Dispatchers.Main) { navigateToHomeAndDismiss() }
+        }
+    }
+
+    /** Pasados los 10 minutos el usuario decide abrir: 15 minutos sin preguntar. */
+    private fun openAfterPause(packageName: String) {
+        serviceScope.launch {
+            runCatching { methodStore.grantPass(packageName, System.currentTimeMillis()) }
+            // El permiso se guarda ANTES de retirar el overlay: si no, el monitor
+            // vuelve a ver la pausa a los dos segundos y la tapa otra vez.
+            withContext(Dispatchers.Main) { dismissOverlay() }
+        }
+    }
+
+    /** «No la abro»: se apunta como victoria pequeña y se vuelve al inicio. */
+    private fun skipApp(packageName: String, appName: String) {
+        serviceScope.launch(Dispatchers.IO) {
+            runCatching {
+                methodStore.clearPause(packageName)
+                methodStore.logEntry(
+                    com.momentummm.app.data.method.DistractionEntry(
+                        id = com.momentummm.app.data.method.MethodStore.newId(),
+                        at = System.currentTimeMillis(),
+                        what = appName,
+                        packageName = packageName,
+                        idea = getString(R.string.method_entry_skipped),
+                        source = com.momentummm.app.data.method.EntrySource.PAUSE,
+                    )
+                )
+            }
+        }
+        navigateToHomeAndDismiss()
+    }
+
+    private fun openMomentumApp(destination: String? = null) {
         val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            destination?.let { putExtra(com.momentummm.app.notification.NotificationRoutes.EXTRA_DESTINATION, it) }
         }
         val launched = runCatching {
             if (intent != null) {
@@ -399,8 +515,12 @@ private fun AppBlockOverlayContent(
     blockedAppName: String,
     dailyLimit: Int,
     reason: String?,
+    why: String,
+    identity: String,
     onDismiss: () -> Unit,
-    onOpenMomentum: () -> Unit
+    onOpenMomentum: () -> Unit,
+    onLogFeeling: (com.momentummm.app.data.method.Feeling) -> Unit,
+    onOpenExercise: () -> Unit,
 ) {
     // CRITICAL FIX: El countdown ahora solo es un timer de espera para el botón stringResource(R.string.block_close)
     // Ya NO auto-destruye el overlay después de terminar
@@ -495,37 +615,26 @@ private fun AppBlockOverlayContent(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Motivación
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White.copy(alpha = 0.1f)
+            // Antes aquí había una cita sobre la fuerza de voluntad. El método
+            // la evita a propósito: pensar que la voluntad se gasta es justo lo
+            // que da permiso para rendirse. En su lugar va el porqué que el
+            // usuario escribió y la pregunta de qué sentía.
+            MethodWhyPanel(why = why, identity = identity)
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            FeelingQuickLog(onLogFeeling = onLogFeeling)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(onClick = onOpenExercise) {
+                Text(
+                    text = stringResource(R.string.method_overlay_exercise),
+                    color = Color.White.copy(alpha = 0.85f)
                 )
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Icons.Filled.Psychology,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "\"El autocontrol es la fuerza de voluntad que nos permite alcanzar nuestras metas\"",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
-                    )
-                }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Botones de acción
             Column(

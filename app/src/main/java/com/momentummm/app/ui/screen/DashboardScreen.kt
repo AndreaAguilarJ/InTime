@@ -88,7 +88,9 @@ fun DashboardScreen(
     // Las monedas y el nivel de la cabecera eran pulsables pero su onClick estaba
     // vacio: el usuario tocaba y no pasaba nada. Se expone el destino para que el
     // host decida a donde lleva.
-    onCoinsClick: () -> Unit = {}
+    onCoinsClick: () -> Unit = {},
+    /** Abre una pantalla del método («Tu método») por su ruta. */
+    onOpenMethod: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -182,6 +184,12 @@ fun DashboardScreen(
                         com.momentummm.app.util.PermissionUtils.openUsageStatsSettings(context)
                     }
                 )
+            }
+
+            // Tu método: el bloque en marcha (o el siguiente) y un atajo para
+            // anotar una distracción en el momento en que ocurre.
+            item {
+                com.momentummm.app.ui.screen.method.MethodTodayCard(onOpen = onOpenMethod)
             }
 
             if (a11y.status.showCard) {

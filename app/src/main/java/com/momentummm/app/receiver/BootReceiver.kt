@@ -94,6 +94,16 @@ class BootReceiver : BroadcastReceiver() {
                     } catch (e: Exception) {
                         Log.e(TAG, "Error reprogramando mensajes motivacionales", e)
                     }
+
+                    // 5. Reprogramar los avisos del método (revisión semanal,
+                    // ritual, dormitorio, plazos de pactos, inicio de bloques).
+                    try {
+                        val store = com.momentummm.app.data.method.MethodStore.get(context)
+                        com.momentummm.app.data.method.MethodReminders.rescheduleAll(context, store.current())
+                        Log.d(TAG, "Avisos del método reprogramados tras el boot")
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error reprogramando los avisos del método", e)
+                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "Error verificando servicios post-boot", e)
                 } finally {

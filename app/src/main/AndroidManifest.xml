@@ -266,6 +266,29 @@
             </intent-filter>
         </receiver>
 
+        <!-- Avisos del método: revisión semanal, ritual, dormitorio, fin de la
+             pausa de 10 minutos, plazo de un pacto e inicio de cada bloque. -->
+        <receiver
+            android:name=".data.method.MethodReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- «Leer después en Momentum» en el menú Compartir de otras apps.
+             Guarda el enlace y se cierra sin abrir la app. -->
+        <activity
+            android:name=".ui.screen.method.ShareToReadLaterActivity"
+            android:exported="true"
+            android:label="@string/method_read_share_label"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- Servicio interno de WorkManager. Ningún Worker actual usa modo
              foreground, por lo que no se declara un tipo especial innecesario. -->
         <service
