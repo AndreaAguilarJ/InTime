@@ -663,6 +663,34 @@
     </plurals>
     <string name="method_review_top_app">Was dich am meisten abgebracht hat: %1$s (%2$d)</string>
 
+    <string name="method_duration_hm">%1$d Std. %2$d Min.</string>
+    <string name="method_adherence_title">Fokus und Ablenkung</string>
+    <string name="method_adherence_off">außerhalb deines Plans</string>
+    <string name="method_adherence_planned">in geplanter Freizeit</string>
+    <string name="method_adherence_previous">Letzte Woche außerhalb des Plans: %1$s</string>
+    <string name="method_adherence_top">Am meisten außerhalb des Plans genutzt: %1$s (%2$s)</string>
+    <string name="method_adherence_protected">%1$s sind in geschützte Blöcke gerutscht. Prüfe die Berechtigungen: Die Sperre sollte das verhindern.</string>
+    <string name="method_adherence_explain">Zeit in deinen Spielautomaten nach der echten Nutzung des Handys. Ablenkung heißt, vom Plan abzuweichen: Geplante Freizeit zählt für dich.</string>
+    <string name="method_adherence_none">Diese Woche keine einzige Minute in deinen Spielautomaten.</string>
+    <string name="method_adherence_no_permission">Aktiviere «Nutzungszugriff», um zu sehen, wie viel Zeit du innerhalb und außerhalb deines Plans in deinen Spielautomaten verbringst.</string>
+    <string name="method_adherence_no_slots">Markiere deine Spielautomaten, um zu sehen, wie viel Zeit du innerhalb und außerhalb deines Plans darin verbringst.</string>
+    <string name="method_hub_today_off">Heute außerhalb des Plans: %1$s</string>
+    <string name="method_widget_name">Deine Methode</string>
+    <string name="method_widget_description">Der laufende Block deiner Woche und der nächste</string>
+    <string name="method_widget_preview_text">Jetzt: Konzentrierte Arbeit, bis 11:30</string>
+    <string name="method_log_export">Tagebuch exportieren</string>
+    <string name="method_log_export_subject">Mein Ablenkungstagebuch</string>
+    <string name="method_log_export_empty">Noch nichts zu exportieren</string>
+    <string-array name="method_csv_header">
+        <item>Datum</item>
+        <item>Uhrzeit</item>
+        <item>Was passiert ist</item>
+        <item>Was ich gefühlt habe</item>
+        <item>Woher es kam</item>
+        <item>Ergebnis</item>
+        <item>Idee für nächstes Mal</item>
+    </string-array>
+
     <string-array name="method_jar_seed">
         <item>In einen Park gehen, den ihr nicht kennt</item>
         <item>Zusammen etwas Neues kochen</item>

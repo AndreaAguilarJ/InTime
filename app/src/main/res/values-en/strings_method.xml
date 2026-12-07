@@ -663,6 +663,34 @@
     </plurals>
     <string name="method_review_top_app">What pulled you off track most: %1$s (%2$d)</string>
 
+    <string name="method_duration_hm">%1$d h %2$d min</string>
+    <string name="method_adherence_title">Traction and distraction</string>
+    <string name="method_adherence_off">off your plan</string>
+    <string name="method_adherence_planned">in planned leisure</string>
+    <string name="method_adherence_previous">Last week, off plan: %1$s</string>
+    <string name="method_adherence_top">Used most off plan: %1$s (%2$s)</string>
+    <string name="method_adherence_protected">%1$s slipped into protected blocks. Check the permissions: blocking should prevent it.</string>
+    <string name="method_adherence_explain">Time in your slot machines from the phone\'s real usage. A distraction is leaving the plan: the leisure you planned counts in your favour.</string>
+    <string name="method_adherence_none">Not a single minute in your slot machines this week.</string>
+    <string name="method_adherence_no_permission">Turn on «Usage access» to see how much time you spend in your slot machines on and off your plan.</string>
+    <string name="method_adherence_no_slots">Mark your slot machines to see how much time you spend in them on and off your plan.</string>
+    <string name="method_hub_today_off">Today off plan: %1$s</string>
+    <string name="method_widget_name">Your method</string>
+    <string name="method_widget_description">The block of your week that\'s running and the next one</string>
+    <string name="method_widget_preview_text">Now: Deep work, until 11:30</string>
+    <string name="method_log_export">Export the log</string>
+    <string name="method_log_export_subject">My distraction log</string>
+    <string name="method_log_export_empty">Nothing to export yet</string>
+    <string-array name="method_csv_header">
+        <item>Date</item>
+        <item>Time</item>
+        <item>What happened</item>
+        <item>What I felt</item>
+        <item>Where it came from</item>
+        <item>Outcome</item>
+        <item>Idea for next time</item>
+    </string-array>
+
     <string-array name="method_jar_seed">
         <item>Go to a park you don\'t know</item>
         <item>Cook something new together</item>

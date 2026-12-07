@@ -440,6 +440,73 @@ class MethodRulesTest {
         assertEquals("Sigue", MethodCodec.trim(running, now).adHoc?.label)
     }
 
+    // ── Tracción frente a distracción ───────────────────────────────────────
+
+    @Test
+    fun `el uso de tragaperras se reparte segun el plan`() {
+        val roles = mapOf("insta" to AppRole.SLOT_MACHINE, "mapas" to AppRole.TOOL)
+        val blocks = listOf(
+            block(label = "Foco", days = setOf(1), start = 9 * 60, end = 10 * 60),
+            block(label = "Ocio", mode = BlockMode.LEISURE, days = setOf(1), start = 21 * 60, end = 22 * 60),
+            block(label = "Correo", mode = BlockMode.MESSAGES, days = setOf(1), start = 12 * 60, end = 13 * 60),
+        )
+        val intervals = listOf(
+            UsageInterval("insta", at(1, 21, 0), at(1, 21, 30)),   // 30 min en el ocio planeado
+            UsageInterval("insta", at(1, 9, 50), at(1, 10, 20)),   // 10 en el foco y 20 después, fuera de plan
+            UsageInterval("insta", at(1, 12, 0), at(1, 12, 15)),   // 15 en el bloque de correo: no era para eso
+            UsageInterval("mapas", at(1, 15, 0), at(1, 16, 0)),    // una herramienta no cuenta
+        )
+        val a = PlanAdherenceRules.compute(intervals, blocks, roles, zone)
+        assertEquals(30, a.plannedMinutes)
+        assertEquals(10, a.protectedMinutes)
+        assertEquals(35, a.offPlanMinutes)
+        assertEquals(listOf("insta" to 35), a.offPlanByApp)
+    }
+
+    @Test
+    fun `los eventos de uso se juntan en ratos y el abierto llega hasta ahora`() {
+        val events = listOf(
+            Triple("insta", 100L, true),
+            Triple("insta", 150L, true),   // un segundo reanudar no reabre el rato
+            Triple("insta", 300L, false),
+            Triple("tiktok", 400L, true),  // sigue abierto
+            Triple("x", 500L, false),      // pausa sin reanudar: se ignora
+        )
+        val intervals = PlanAdherenceRules.intervalsFromEvents(events, until = 1_000L)
+        assertEquals(listOf(UsageInterval("insta", 100, 300), UsageInterval("tiktok", 400, 1_000)), intervals)
+    }
+
+    @Test
+    fun `el widget se repinta al terminar el bloque o al empezar el siguiente`() {
+        val b = listOf(block(days = setOf(1, 2), start = 9 * 60, end = 11 * 60))
+        assertEquals(at(1, 11), TractionPlan.nextBoundary(b, at(1, 10), zone))
+        assertEquals(at(2, 9), TractionPlan.nextBoundary(b, at(1, 12), zone))
+        assertNull(TractionPlan.nextBoundary(emptyList(), at(1, 12), zone))
+    }
+
+    @Test
+    fun `el diario se exporta con las columnas del rastreador y sin formulas`() {
+        val labels = DistractionCsv.Labels(
+            header = listOf("Fecha", "Hora", "Qué", "Sentía", "Origen", "Resultado", "Idea"),
+            feeling = { it.name.lowercase() },
+            cause = { it.name.lowercase() },
+            outcome = { it.name.lowercase() },
+        )
+        val csv = DistractionCsv.build(
+            listOf(
+                DistractionEntry("2", at(1, 9, 5), "Instagram, otra vez", feeling = Feeling.BORED,
+                    cause = TriggerCause.INTERNAL, outcome = Outcome.RESISTED, idea = "Esperar \"10\""),
+                DistractionEntry("1", at(1, 8, 0), "=HYPERLINK(\"x\")"),
+            ),
+            labels, zone
+        )
+        val lines = csv.trimEnd().split("\r\n")
+        assertEquals("Fecha,Hora,Qué,Sentía,Origen,Resultado,Idea", lines[0])
+        // Ordenado por hora, y la fórmula queda desactivada con un apóstrofo.
+        assertTrue(lines[1].startsWith("2026-12-07,08:00,\"'=HYPERLINK"))
+        assertEquals("2026-12-07,09:05,\"Instagram, otra vez\",bored,internal,resisted,\"Esperar \"\"10\"\"\"", lines[2])
+    }
+
     @Test
     fun `el recorte quita lo mas antiguo`() {
         val many = (1..(MethodState.MAX_ENTRIES + 10)).map { DistractionEntry("$it", it.toLong(), "a") }

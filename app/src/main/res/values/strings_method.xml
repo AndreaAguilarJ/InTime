@@ -696,6 +696,35 @@
     </plurals>
     <string name="method_review_top_app">Lo que más te desvió: %1$s (%2$d)</string>
 
+    <!-- Tracción frente a distracción, widget y exportar el diario -->
+    <string name="method_duration_hm">%1$d h %2$d min</string>
+    <string name="method_adherence_title">Tracción y distracción</string>
+    <string name="method_adherence_off">fuera de tu plan</string>
+    <string name="method_adherence_planned">en tu ocio planeado</string>
+    <string name="method_adherence_previous">La semana anterior, fuera de plan: %1$s</string>
+    <string name="method_adherence_top">Lo que más usaste fuera de plan: %1$s (%2$s)</string>
+    <string name="method_adherence_protected">%1$s se colaron en bloques protegidos. Revisa los permisos: el bloqueo debería impedirlo.</string>
+    <string name="method_adherence_explain">Tiempo en tus tragaperras según el uso real del teléfono. Distraerte es salirte del plan: el ocio que planeaste cuenta a tu favor.</string>
+    <string name="method_adherence_none">Ni un minuto en tus tragaperras esta semana.</string>
+    <string name="method_adherence_no_permission">Activa «Acceso al uso» para ver cuánto tiempo pasas en tus tragaperras dentro y fuera de tu plan.</string>
+    <string name="method_adherence_no_slots">Marca tus tragaperras para ver cuánto tiempo pasas en ellas dentro y fuera de tu plan.</string>
+    <string name="method_hub_today_off">Hoy fuera de plan: %1$s</string>
+    <string name="method_widget_name">Tu método</string>
+    <string name="method_widget_description">El bloque de tu semana en marcha y el siguiente</string>
+    <string name="method_widget_preview_text">Ahora: Trabajo profundo, hasta las 11:30</string>
+    <string name="method_log_export">Exportar el diario</string>
+    <string name="method_log_export_subject">Mi diario de distracciones</string>
+    <string name="method_log_export_empty">Aún no hay nada que exportar</string>
+    <string-array name="method_csv_header">
+        <item>Fecha</item>
+        <item>Hora</item>
+        <item>Qué pasó</item>
+        <item>Qué sentía</item>
+        <item>De dónde vino</item>
+        <item>Resultado</item>
+        <item>Idea para la próxima vez</item>
+    </string-array>
+
     <string-array name="method_jar_seed">
         <item>Ir a un parque que no conozcáis</item>
         <item>Cocinar algo nuevo juntos</item>

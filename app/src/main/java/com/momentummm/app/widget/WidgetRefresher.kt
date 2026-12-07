@@ -18,6 +18,7 @@ object WidgetRefresher {
         YearProgressWidget(),
         QuoteWidget(),
         MotivationalMessageWidget(),
+        MethodWidget(),
     )
 
     /**

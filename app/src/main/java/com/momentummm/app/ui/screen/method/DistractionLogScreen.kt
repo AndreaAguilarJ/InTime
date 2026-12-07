@@ -39,8 +39,12 @@ import com.momentummm.app.data.method.DistractionEntry
 import com.momentummm.app.data.method.EntrySource
 import com.momentummm.app.data.method.Feeling
 import com.momentummm.app.data.method.MethodStore
+import com.momentummm.app.data.method.DistractionCsv
 import com.momentummm.app.data.method.MinuteFormat
 import com.momentummm.app.data.method.Outcome
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import com.momentummm.app.data.method.TacticSuggestions
 import androidx.compose.ui.res.pluralStringResource
 import com.momentummm.app.data.method.TriggerCause
@@ -168,10 +172,26 @@ fun DistractionLogScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMo
             .groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
     }
 
+    val context = LocalContext.current
+    val csvLabels = csvLabels()
+    val exportSubject = stringResource(R.string.method_log_export_subject)
+    val exportEmpty = stringResource(R.string.method_log_export_empty)
+
     MethodScaffold(
         title = stringResource(R.string.method_log_title),
         onBack = onBack,
         actions = {
+            // El diario como hoja de cálculo, con las columnas del rastreador:
+            // para revisarlo con calma, imprimirlo o llevarlo a quien te ayuda.
+            IconButton(onClick = {
+                if (state.entries.isEmpty()) {
+                    android.widget.Toast.makeText(context, exportEmpty, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    shareLogCsv(context, DistractionCsv.build(state.entries, csvLabels), exportSubject)
+                }
+            }) {
+                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.method_log_export))
+            }
             IconButton(onClick = { showForm = !showForm }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.method_log_add))
             }
@@ -281,6 +301,43 @@ fun DistractionLogScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMo
         }
         item { Spacer(Modifier.height(MomentumDesign.Spacing.small)) }
     }
+}
+
+/** Textos de las columnas y valores del CSV, en el idioma de la app. */
+@Composable
+private fun csvLabels(): DistractionCsv.Labels {
+    val header = stringArrayResource(R.array.method_csv_header).toList()
+    val feelings = Feeling.entries.associateWith { stringResource(MethodLabels.feeling(it)) }
+    val causes = TriggerCause.entries.associateWith { stringResource(MethodLabels.cause(it)) }
+    val resisted = stringResource(R.string.method_log_resisted)
+    val gaveIn = stringResource(R.string.method_log_gave_in)
+    return DistractionCsv.Labels(
+        header = header,
+        feeling = { feelings.getValue(it) },
+        cause = { causes.getValue(it) },
+        outcome = { if (it == Outcome.RESISTED) resisted else gaveIn },
+    )
+}
+
+/**
+ * Escribe el CSV en la caché (la ruta `cache` del FileProvider) y abre el menú
+ * de compartir. Un archivo y no texto pegado: así se abre como hoja de cálculo.
+ */
+private fun shareLogCsv(context: android.content.Context, csv: String, subject: String) {
+    runCatching {
+        val dir = java.io.File(context.cacheDir, "method").apply { mkdirs() }
+        val file = java.io.File(dir, "diario-distracciones.csv")
+        // BOM para que las hojas de cálculo lean bien acentos y eñes.
+        file.writeText("\uFEFF" + csv, Charsets.UTF_8)
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(android.content.Intent.createChooser(send, subject))
+    }.onFailure { android.util.Log.e("DistractionLog", "No se pudo exportar el diario", it) }
 }
 
 @Composable

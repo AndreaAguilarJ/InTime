@@ -38,6 +38,8 @@ object MethodReminders {
     const val ACTION_BEDROOM = "com.momentummm.app.method.BEDROOM"
     const val ACTION_PACT_DUE = "com.momentummm.app.method.PACT_DUE"
     const val ACTION_BLOCK_START = "com.momentummm.app.method.BLOCK_START"
+    /** Repinta el widget al terminar un bloque o empezar el siguiente. Sin aviso. */
+    const val ACTION_WIDGET_REFRESH = "com.momentummm.app.method.WIDGET_REFRESH"
 
     const val EXTRA_BLOCK_LABEL = "block_label"
 
@@ -56,6 +58,7 @@ object MethodReminders {
     // con un código sacado de un hash: dos pactos podían compartir código y el
     // segundo borraba la alarma del primero.
     private const val REQ_PACT = 9714
+    private const val REQ_WIDGET = 9715
 
     /** Reprograma todos los avisos a partir del estado. Idempotente. */
     fun rescheduleAll(context: Context, state: MethodState, now: Long = System.currentTimeMillis()) {
@@ -77,6 +80,12 @@ object MethodReminders {
         }
 
         setOrCancel(context, ACTION_PACT_DUE, REQ_PACT, PactRules.nextDeadline(state.pacts, now))
+
+        // El widget no puede saber solo que un bloque terminó: se le despierta
+        // en el próximo límite (fin del bloque en marcha o inicio del siguiente).
+        val adHocEnd = state.adHoc?.endAt?.takeIf { it > now }
+        val boundary = listOfNotNull(TractionPlan.nextBoundary(state.blocks, now), adHocEnd).minOrNull()
+        setOrCancel(context, ACTION_WIDGET_REFRESH, REQ_WIDGET, boundary?.plus(5_000L))
     }
 
     private fun setOrCancel(
@@ -207,6 +216,7 @@ class MethodReminderReceiver : BroadcastReceiver() {
                     )
                 }
             }
+            MethodReminders.ACTION_WIDGET_REFRESH -> com.momentummm.app.widget.MethodWidget.refresh(context)
             MethodReminders.ACTION_BLOCK_START -> {
                 val label = intent.getStringExtra(MethodReminders.EXTRA_BLOCK_LABEL).orEmpty()
                 // El bloque pudo borrarse después de programar el aviso.

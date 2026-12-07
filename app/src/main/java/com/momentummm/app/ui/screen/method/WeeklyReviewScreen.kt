@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,9 @@ fun WeeklyReviewScreen(
         WeeklyReview.weekStartOf(LocalDate.now()).let { if (lastWeek) it.minusWeeks(1) else it }
     }
     val summary = remember(state, weekStart) { WeeklyReview.summarize(state, weekStart) }
+    val adherence by viewModel.adherence.collectAsStateWithLifecycle()
+    // Se recalcula al cambiar de semana, de plan o de tragaperras.
+    LaunchedEffect(weekStart, state.blocks, state.appRoles) { viewModel.loadAdherence(weekStart) }
     val saved = state.reflections.firstOrNull { it.weekStart == weekStart.toString() }
     var reflect by rememberSaveable(weekStart, saved) { mutableStateOf(saved?.reflect.orEmpty()) }
     var refine by rememberSaveable(weekStart, saved) { mutableStateOf(saved?.refine.orEmpty()) }
@@ -163,6 +167,8 @@ fun WeeklyReviewScreen(
                 }
             }
         }
+
+        item { AdherenceCard(adherence) }
 
         if (overdue.isNotEmpty()) {
             item {
@@ -280,3 +286,102 @@ fun WeeklyReviewScreen(
         }
     }
 }
+
+/**
+ * Tracción frente a distracción con el uso real del teléfono: el tiempo en
+ * tragaperras dentro del ocio planeado, fuera de plan y dentro de bloques
+ * protegidos, comparado con la semana anterior.
+ */
+@Composable
+private fun AdherenceCard(report: AdherenceReport?) {
+    MethodGroup {
+        Column(
+            modifier = Modifier.padding(MomentumDesign.Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MomentumDesign.Spacing.small)
+        ) {
+            Text(
+                stringResource(R.string.method_adherence_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            val current = report?.current
+            when {
+                report == null -> Text(
+                    stringResource(R.string.method_loading),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.momentum.textSecondary
+                )
+                !report.hasSlots -> Text(
+                    stringResource(R.string.method_adherence_no_slots),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.momentum.textSecondary
+                )
+                !report.hasPermission || current == null -> Text(
+                    stringResource(R.string.method_adherence_no_permission),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.momentum.textSecondary
+                )
+                current.plannedMinutes + current.offPlanMinutes + current.protectedMinutes == 0 -> Text(
+                    stringResource(R.string.method_adherence_none),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.momentum.success
+                )
+                else -> {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        MethodFigure(
+                            durationText(current.offPlanMinutes),
+                            stringResource(R.string.method_adherence_off),
+                            Modifier.weight(1f)
+                        )
+                        MethodFigure(
+                            durationText(current.plannedMinutes),
+                            stringResource(R.string.method_adherence_planned),
+                            Modifier.weight(1f)
+                        )
+                    }
+                    report.previous?.let { prev ->
+                        Text(
+                            stringResource(R.string.method_adherence_previous, durationText(prev.offPlanMinutes)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = when {
+                                current.offPlanMinutes < prev.offPlanMinutes -> MaterialTheme.momentum.success
+                                current.offPlanMinutes > prev.offPlanMinutes -> MaterialTheme.momentum.warning
+                                else -> MaterialTheme.momentum.textSecondary
+                            }
+                        )
+                    }
+                    current.offPlanByApp.firstOrNull()?.let { (pkg, minutes) ->
+                        Text(
+                            stringResource(
+                                R.string.method_adherence_top,
+                                report.labels[pkg] ?: pkg,
+                                durationText(minutes)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    // Unos minutos pueden colarse mientras aparece la pantalla de
+                    // bloqueo; más de cinco indica que el bloqueo no actúa.
+                    if (current.protectedMinutes > 5) {
+                        Text(
+                            stringResource(R.string.method_adherence_protected, durationText(current.protectedMinutes)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.momentum.warning
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.method_adherence_explain),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.momentum.textSecondary
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** «1 h 20 min» o «35 min». */
+@Composable
+internal fun durationText(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.method_duration_hm, minutes / 60, minutes % 60)
+    else stringResource(R.string.method_minutes_short, minutes)

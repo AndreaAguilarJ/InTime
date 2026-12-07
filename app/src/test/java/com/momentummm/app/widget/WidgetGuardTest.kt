@@ -31,12 +31,22 @@ class WidgetGuardTest {
 
     private val languages = listOf("values-en", "values-pt", "values-fr", "values-de")
 
+    /**
+     * Cuántos widgets hay, contados en el código: un receptor de Glance por
+     * widget. Antes la cifra estaba escrita a mano (4) y añadir un widget
+     * rompía la guarda sin que hubiera ningún fallo.
+     */
+    private val widgetCount: Int = widgetSources.sumOf { file ->
+        Regex(""":\s*GlanceAppWidgetReceiver\(\)""").findAll(file.code()).count()
+    }
+
     @Test
     fun `cada widget tiene su propio nombre en el selector`() {
         // Sin android:label el selector mostraba los cuatro como «Momentum».
         val receivers = Regex("""<receiver\b[^>]*>(?:(?!</receiver>).)*android\.appwidget\.provider""", RegexOption.DOT_MATCHES_ALL)
             .findAll(manifest).map { it.value.substringBefore(">") }.toList()
-        assertEquals("receptores de widget en el manifiesto", 4, receivers.size)
+        assertTrue("no se encontró ningún receptor de widget en el código", widgetCount >= 5)
+        assertEquals("receptores de widget en el manifiesto", widgetCount, receivers.size)
         receivers.forEach { tag ->
             assertTrue("Falta android:label en $tag", tag.contains("android:label=\"@string/"))
         }
@@ -44,7 +54,7 @@ class WidgetGuardTest {
 
     @Test
     fun `la vista inicial es la de carga, no una previsualizacion con cifras inventadas`() {
-        assertEquals(4, providerInfos.size)
+        assertEquals(widgetCount, providerInfos.size)
         providerInfos.forEach { file ->
             val xml = stripXmlComments(file.readText())
             assertTrue("${file.name}: initialLayout", xml.contains("""android:initialLayout="@layout/glance_default_loading_layout""""))

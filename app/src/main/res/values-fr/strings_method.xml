@@ -677,6 +677,34 @@
     </plurals>
     <string name="method_review_top_app">Ce qui t\'a le plus détourné : %1$s (%2$d)</string>
 
+    <string name="method_duration_hm">%1$d h %2$d min</string>
+    <string name="method_adherence_title">Traction et distraction</string>
+    <string name="method_adherence_off">hors de ton plan</string>
+    <string name="method_adherence_planned">dans tes loisirs prévus</string>
+    <string name="method_adherence_previous">La semaine dernière, hors plan : %1$s</string>
+    <string name="method_adherence_top">Le plus utilisé hors plan : %1$s (%2$s)</string>
+    <string name="method_adherence_protected">%1$s se sont glissées dans des créneaux protégés. Vérifie les autorisations : le blocage devrait l\'empêcher.</string>
+    <string name="method_adherence_explain">Temps passé dans tes machines à sous d\'après l\'utilisation réelle du téléphone. Se distraire, c\'est sortir du plan : les loisirs prévus comptent en ta faveur.</string>
+    <string name="method_adherence_none">Pas une minute dans tes machines à sous cette semaine.</string>
+    <string name="method_adherence_no_permission">Active « Accès aux données d\'utilisation » pour voir combien de temps tu passes dans tes machines à sous dans et hors de ton plan.</string>
+    <string name="method_adherence_no_slots">Marque tes machines à sous pour voir combien de temps tu y passes dans et hors de ton plan.</string>
+    <string name="method_hub_today_off">Aujourd\'hui hors plan : %1$s</string>
+    <string name="method_widget_name">Ta méthode</string>
+    <string name="method_widget_description">Le créneau de ta semaine en cours et le suivant</string>
+    <string name="method_widget_preview_text">Maintenant : Travail en profondeur, jusqu\'à 11:30</string>
+    <string name="method_log_export">Exporter le journal</string>
+    <string name="method_log_export_subject">Mon journal des distractions</string>
+    <string name="method_log_export_empty">Rien à exporter pour l\'instant</string>
+    <string-array name="method_csv_header">
+        <item>Date</item>
+        <item>Heure</item>
+        <item>Ce qui s\'est passé</item>
+        <item>Ce que je ressentais</item>
+        <item>D\'où c\'est venu</item>
+        <item>Résultat</item>
+        <item>Idée pour la prochaine fois</item>
+    </string-array>
+
     <string-array name="method_jar_seed">
         <item>Aller dans un parc que vous ne connaissez pas</item>
         <item>Cuisiner quelque chose de nouveau ensemble</item>

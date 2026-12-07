@@ -99,7 +99,10 @@ fun MethodHubScreen(
     val now = maxOf(ticker, nudge)
     val resumeTick = rememberResumeTick()
     val apps by viewModel.apps.collectAsStateWithLifecycle()
+    val todayOffPlan by viewModel.todayOffPlan.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.loadApps() }
+    // Se relee al volver a la pantalla: es justo después de usar el teléfono.
+    LaunchedEffect(resumeTick, state.blocks, state.appRoles) { viewModel.loadTodayOffPlan() }
 
     // Permisos sin los que el método no puede tapar nada. Se releen al volver
     // de Ajustes. Antes el usuario podía planear la semana entera y no ver
@@ -252,6 +255,13 @@ fun MethodHubScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.momentum.textSecondary
                     )
+                    todayOffPlan?.let { minutes ->
+                        Text(
+                            text = stringResource(R.string.method_hub_today_off, durationText(minutes)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.momentum.textPrimary
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(MomentumDesign.Spacing.small)) {
                         if (state.adHoc != null && active?.label == state.adHoc?.label) {
                             MomentumButton(

@@ -183,6 +183,17 @@ object TractionPlan {
                 it.days.containsAll(candidate.days)
         }
 
+    /**
+     * Próximo instante en que cambia lo que hay que mostrar: termina el bloque
+     * en marcha o empieza el siguiente. El widget se repinta ahí para no decir
+     * «Ahora: Trabajo profundo» cuando ya terminó.
+     */
+    fun nextBoundary(blocks: List<TractionBlock>, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {
+        val end = activeBlock(blocks, null, now, zone)?.endsAt
+        val start = nextBlockStart(blocks, now, zone)?.second
+        return listOfNotNull(end, start).filter { it > now }.minOrNull()
+    }
+
     /** Valida un bloque antes de guardarlo. */
     fun validate(label: String, days: Set<Int>, startMinute: Int, endMinute: Int): BlockError? = when {
         label.isBlank() -> BlockError.EMPTY_LABEL
@@ -192,6 +203,93 @@ object TractionPlan {
     }
 
     enum class BlockError { EMPTY_LABEL, NO_DAYS, ZERO_LENGTH }
+}
+
+/** Un rato en primer plano de una app, sacado de los eventos de uso del sistema. */
+data class UsageInterval(val packageName: String, val start: Long, val end: Long)
+
+/**
+ * Cuánto tiempo pasó el usuario en sus tragaperras, repartido según su plan.
+ *
+ * Es la medida del libro: distraerse es salirse del plan, no usar una app. Un
+ * rato de vídeos en el ocio planeado es tracción; el mismo rato a mitad de la
+ * tarde sin plan, no.
+ */
+data class PlanAdherence(
+    /** Dentro de un bloque de ocio planeado: estaba en el plan. */
+    val plannedMinutes: Int,
+    /** Dentro de un bloque protegido: debería ser casi cero (se bloquea). */
+    val protectedMinutes: Int,
+    /** Fuera de cualquier plan, o en un bloque que no era para eso. */
+    val offPlanMinutes: Int,
+    /** Minutos fuera de plan por app, de más a menos. */
+    val offPlanByApp: List<Pair<String, Int>>,
+)
+
+object PlanAdherenceRules {
+
+    private const val STEP_MS = 60_000L
+
+    fun compute(
+        intervals: List<UsageInterval>,
+        blocks: List<TractionBlock>,
+        roles: Map<String, AppRole>,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): PlanAdherence {
+        var planned = 0L
+        var protectedMs = 0L
+        var offPlan = 0L
+        val offByApp = mutableMapOf<String, Long>()
+
+        intervals.filter { roles[it.packageName] == AppRole.SLOT_MACHINE && it.end > it.start }.forEach { interval ->
+            // Se mira el plan minuto a minuto: un mismo rato puede empezar en
+            // el ocio y seguir en un bloque de foco.
+            var t = interval.start
+            while (t < interval.end) {
+                val slice = minOf(STEP_MS, interval.end - t)
+                val block = TractionPlan.activeBlock(blocks, adHoc = null, now = t, zone = zone)
+                when {
+                    block?.mode == BlockMode.LEISURE -> planned += slice
+                    block?.protect == true -> protectedMs += slice
+                    else -> {
+                        offPlan += slice
+                        offByApp[interval.packageName] = (offByApp[interval.packageName] ?: 0L) + slice
+                    }
+                }
+                t += slice
+            }
+        }
+
+        return PlanAdherence(
+            plannedMinutes = (planned / STEP_MS).toInt(),
+            protectedMinutes = (protectedMs / STEP_MS).toInt(),
+            offPlanMinutes = (offPlan / STEP_MS).toInt(),
+            offPlanByApp = offByApp.entries
+                .map { it.key to (it.value / STEP_MS).toInt() }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second },
+        )
+    }
+
+    /**
+     * Junta los eventos de reanudar y pausar en ratos de uso. Va aparte del
+     * lector de Android para poder probarlo con eventos inventados.
+     *
+     * @param events (paquete, instante, true = pasa a primer plano).
+     */
+    fun intervalsFromEvents(events: List<Triple<String, Long, Boolean>>, until: Long): List<UsageInterval> {
+        val open = mutableMapOf<String, Long>()
+        val out = mutableListOf<UsageInterval>()
+        events.sortedBy { it.second }.forEach { (pkg, at, resumed) ->
+            if (resumed) {
+                if (pkg !in open) open[pkg] = at
+            } else {
+                open.remove(pkg)?.let { start -> if (at > start) out += UsageInterval(pkg, start, at) }
+            }
+        }
+        open.forEach { (pkg, start) -> if (until > start) out += UsageInterval(pkg, start, until) }
+        return out
+    }
 }
 
 /** Fases de la pausa de 10 minutos. */
@@ -533,6 +631,47 @@ object UnusedApps {
         return apps.filter { app ->
             app.installedAt < cutoff && (app.lastUsedAt == null || app.lastUsedAt < cutoff)
         }.sortedBy { it.lastUsedAt ?: 0L }
+    }
+}
+
+/**
+ * El diario como hoja de cálculo, con las columnas del rastreador del libro:
+ * hora, qué pasó, qué sentías, de dónde vino, qué pasó después y la idea para
+ * la próxima vez. Los textos de cada valor los pone quien llama, en su idioma.
+ */
+object DistractionCsv {
+
+    data class Labels(
+        val header: List<String>,
+        val feeling: (Feeling) -> String,
+        val cause: (TriggerCause) -> String,
+        val outcome: (Outcome) -> String,
+    )
+
+    fun build(entries: List<DistractionEntry>, labels: Labels, zone: ZoneId = ZoneId.systemDefault()): String {
+        val rows = entries.sortedBy { it.at }.map { e ->
+            val dt = LocalDateTime.ofInstant(Instant.ofEpochMilli(e.at), zone)
+            listOf(
+                dt.toLocalDate().toString(),
+                "%02d:%02d".format(dt.hour, dt.minute),
+                e.what,
+                e.feeling?.let(labels.feeling).orEmpty(),
+                e.cause?.let(labels.cause).orEmpty(),
+                e.outcome?.let(labels.outcome).orEmpty(),
+                e.idea.orEmpty(),
+            )
+        }
+        return (listOf(labels.header) + rows).joinToString("\r\n") { row -> row.joinToString(",") { escape(it) } } + "\r\n"
+    }
+
+    /**
+     * Comillas cuando hace falta. Además, un texto que empieza por = + - @ se
+     * prefija con un apóstrofo: una hoja de cálculo lo ejecutaría como fórmula.
+     */
+    fun escape(value: String): String {
+        val safe = if (value.isNotEmpty() && value[0] in "=+-@\t\r") "'$value" else value
+        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\""
+        else safe
     }
 }
 
