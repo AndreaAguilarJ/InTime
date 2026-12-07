@@ -1,41 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Previsualización en el selector de widgets (Android 12+). Antes era un texto
      sin color sobre fondo blanco: con el modo oscuro del launcher salía blanco
-     sobre blanco. -->
+     sobre blanco.
+     A la derecha, el botón «Otra frase», como en el widget. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_surface"
     android:gravity="center_vertical"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:padding="14dp">
 
-    <TextView
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_quote_label"
+            android:textColor="@color/widget_accent"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:text="@string/widget_preview_quote_text"
+            android:textColor="@color/widget_on_surface"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:maxLines="1"
+            android:text="@string/widget_preview_quote_author"
+            android:textColor="@color/widget_on_surface_variant"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:text="@string/widget_quote_label"
-        android:textColor="@color/widget_accent"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:layout_marginStart="8dp"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:maxLines="3"
-        android:text="@string/widget_preview_quote_text"
-        android:textColor="@color/widget_on_surface"
-        android:textSize="15sp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:maxLines="1"
-        android:text="@string/widget_preview_quote_author"
-        android:textColor="@color/widget_on_surface_variant"
-        android:textSize="12sp" />
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/widget_action_background"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_refresh" />
+    </LinearLayout>
 </LinearLayout>

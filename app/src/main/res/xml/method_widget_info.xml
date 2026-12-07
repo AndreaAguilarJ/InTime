@@ -10,7 +10,7 @@
     android:minHeight="110dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
-    android:previewImage="@drawable/widget_preview_quote"
+    android:previewImage="@drawable/widget_preview_method"
     android:previewLayout="@layout/method_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"

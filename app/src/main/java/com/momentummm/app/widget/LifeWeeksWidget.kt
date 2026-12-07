@@ -218,6 +218,7 @@ class LifeWeeksWidget : GlanceAppWidget(errorUiLayout = R.layout.widget_error) {
             yearsLived = stats.yearsLived,
             livedColor = ui.livedColor,
             futureColor = ui.futureColor,
+            nowColor = ui.nowColor,
         )
         Image(
             provider = ImageProvider(bitmap),
@@ -320,6 +321,8 @@ internal data class LifeWeeksUi(
     val lifeYears: Int,
     val livedColor: Int,
     val futureColor: Int,
+    /** Punto «estás aquí»: contrasta con los dos colores anteriores. */
+    val nowColor: Int,
     /** null si no hay fecha de nacimiento. */
     val stats: Stats?,
 ) {
@@ -364,6 +367,8 @@ internal data class LifeWeeksUi(
                         R.string.widget_life_grid_cd,
                         WidgetFormat.integer(it.weeksLived, locale),
                         WidgetFormat.integer(it.totalWeeks, locale),
+                        // La semana en curso es la siguiente a las completas.
+                        WidgetFormat.integer(it.weeksLived + 1, locale),
                     ),
                 )
             }
@@ -374,6 +379,7 @@ internal data class LifeWeeksUi(
                 lifeYears = lifeYears,
                 livedColor = livedColor,
                 futureColor = futureColor,
+                nowColor = WidgetNowColor.pick(livedColor, futureColor),
                 stats = stats,
             )
         }

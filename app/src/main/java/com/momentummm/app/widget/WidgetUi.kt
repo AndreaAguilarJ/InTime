@@ -51,7 +51,7 @@ object WidgetColors {
     val track = ColorProvider(R.color.widget_track)
 }
 
-/** Medidas comunes, en dp, para que los cuatro widgets respiren igual. */
+/** Medidas comunes, en dp, para que los cinco widgets respiren igual. */
 object WidgetDimens {
     val padding: Dp = 14.dp
     val compactPadding: Dp = 10.dp
@@ -107,6 +107,19 @@ object WidgetFormat {
     fun wholePercent(percent: Int, locale: Locale): String =
         NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 0 }
             .format(percent / 100.0)
+
+    /**
+     * Nombre del mes tal como va solo, sin fecha («diciembre», «Dezember»), con
+     * mayúscula inicial porque encabeza la fila.
+     */
+    fun monthName(month: Int, locale: Locale): String {
+        val value = java.time.Month.of(month)
+        // Algunas JVM sin datos «standalone» devuelven el número («12»).
+        val name = value.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
+            .takeUnless { it.all(Char::isDigit) }
+            ?: value.getDisplayName(java.time.format.TextStyle.FULL, locale)
+        return name.replaceFirstChar { it.titlecase(locale) }
+    }
 
     /** Un decimal, truncado: no se anuncia 30,0 % con 29,96 %. */
     fun percentOneDecimal(percent: Float, locale: Locale): String {

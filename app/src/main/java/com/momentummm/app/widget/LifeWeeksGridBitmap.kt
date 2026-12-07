@@ -3,7 +3,6 @@ package com.momentummm.app.widget
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import androidx.core.graphics.ColorUtils
 import kotlin.math.ceil
 import kotlin.math.sqrt
 
@@ -24,9 +23,6 @@ object LifeWeeksGridBitmap {
      */
     const val MAX_PIXELS = 400_000
 
-    /** Alfa del año en curso cuando cada punto es un año: ni vivido ni por vivir. */
-    private const val CURRENT_YEAR_ALPHA = 115
-
     /**
      * Reduce el hueco disponible si dibujarlo a resolución completa superaría
      * [MAX_PIXELS]. Devuelve el factor aplicado (1 = sin reducir).
@@ -43,6 +39,7 @@ object LifeWeeksGridBitmap {
         yearsLived: Int,
         livedColor: Int,
         futureColor: Int,
+        nowColor: Int,
     ): Bitmap {
         val width = ceil(layout.widthPx).toInt().coerceAtLeast(1)
         val height = ceil(layout.heightPx).toInt().coerceAtLeast(1)
@@ -50,7 +47,6 @@ object LifeWeeksGridBitmap {
         val canvas = Canvas(bitmap)
         // Sin antialias: los puntos son cuadrados alineados a píxel y así salen nítidos.
         val paint = Paint().apply { style = Paint.Style.FILL }
-        val currentColor = ColorUtils.setAlphaComponent(livedColor, CURRENT_YEAR_ALPHA)
 
         val cells = when (layout.unit) {
             LifeWeeksGridLayout.Unit.WEEK -> lifeYears * LifeWeeksGridLayout.WEEKS_PER_YEAR
@@ -62,10 +58,28 @@ object LifeWeeksGridBitmap {
             val y = (index / layout.columns) * layout.cellPx
             paint.color = when (LifeWeeksGridLayout.fill(layout, index, weeksLived, yearsLived)) {
                 LifeWeeksGridLayout.Fill.LIVED -> livedColor
-                LifeWeeksGridLayout.Fill.CURRENT -> currentColor
+                // Se repinta encima, más grande, al terminar.
+                LifeWeeksGridLayout.Fill.CURRENT -> nowColor
                 LifeWeeksGridLayout.Fill.FUTURE -> futureColor
             }
             canvas.drawRect(x, y, x + dot, y + dot, paint)
+        }
+
+        // «Estás aquí»: el punto de ahora ocupa también los huecos que lo rodean,
+        // así mide el doble que los demás cuando son de 2 px y se encuentra de un
+        // vistazo. Se dibuja al final para que los vecinos no lo tapen.
+        LifeWeeksGridLayout.currentIndex(layout, lifeYears, weeksLived, yearsLived)?.let { index ->
+            val x = (index % layout.columns) * layout.cellPx
+            val y = (index / layout.columns) * layout.cellPx
+            val grow = layout.gapPx
+            paint.color = nowColor
+            canvas.drawRect(
+                (x - grow).coerceAtLeast(0f),
+                (y - grow).coerceAtLeast(0f),
+                (x + dot + grow).coerceAtMost(width.toFloat()),
+                (y + dot + grow).coerceAtMost(height.toFloat()),
+                paint,
+            )
         }
         return bitmap
     }

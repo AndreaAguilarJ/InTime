@@ -6,11 +6,15 @@ import androidx.glance.GlanceId
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.action.actionParametersOf
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import com.momentummm.app.R
 import com.momentummm.app.data.AppDatabase
 import com.momentummm.app.data.entity.MessageCategory
+import com.momentummm.app.data.entity.MessageReaction
+import com.momentummm.app.data.entity.ReactionType
 import com.momentummm.app.data.entity.MessageTone
 import com.momentummm.app.data.entity.MotivationalMessage
 import com.momentummm.app.data.entity.MotivationalPreferences
@@ -31,6 +35,10 @@ import java.time.LocalDate
  * todo el viernes o un «¡Logro!» sin logro, igual que pasaba en las
  * notificaciones. Ahora solo entran categorías que valen a cualquier hora (y la
  * de fin de semana cuando lo es).
+ *
+ * Botones: «Otro mensaje» cambia el de hoy (y no vuelve a sacar el mismo) y el
+ * corazón lo guarda en favoritos. El corazón solo sale con los mensajes de la
+ * biblioteca: los de respaldo no se pueden guardar.
  */
 class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widget_error) {
 
@@ -81,7 +89,24 @@ class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widge
         }
 
         suspend fun updateAllWidgets(context: Context) {
-            MotivationalMessageWidget().updateAll(context)
+            runCatching { MotivationalMessageWidget().updateAll(context) }
+                .onFailure { Log.e(TAG, "Error updating widgets", it) }
+        }
+
+        /**
+         * «Otro mensaje»: olvida el elegido para hoy y lo apunta como pedido otro,
+         * igual que el botón de la notificación. El siguiente sorteo lo evita.
+         */
+        suspend fun skipToday(context: Context, messageId: String) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit().remove(KEY_MESSAGE_DATE).commit()
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    AppDatabase.getDatabase(context).messageReactionDao().insertReaction(
+                        MessageReaction(messageId = messageId, reactionType = ReactionType.REQUESTED_NEW)
+                    )
+                }
+            }.onFailure { Log.e(TAG, "Error recording another-message request", it) }
         }
     }
 
@@ -89,12 +114,32 @@ class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widge
         val localized = WidgetLocale.localized(context)
         val today = LocalDate.now()
         val stored = if (WidgetLocale.usesStoredSpanishContent(localized)) {
-            storedMessage(context, today)?.content
+            storedMessage(context, today)
         } else {
             null
         }
-        val body = stored ?: fallbackMessage(localized, today)
-        val label = localized.resources.getString(R.string.widget_message_label)
+        val offset = WidgetPicks.offset(context, WidgetPicks.MESSAGE, today)
+        val body = stored?.content ?: fallbackMessage(localized, today, offset)
+        val res = localized.resources
+        val label = res.getString(R.string.widget_message_label)
+        val idParam = stored?.let { actionParametersOf(AnotherMessageAction.MESSAGE_ID to it.id) }
+        // El primero es el que se queda si solo cabe uno.
+        val actions = listOfNotNull(
+            CardAction(
+                icon = R.drawable.ic_widget_refresh,
+                description = res.getString(R.string.widget_action_another_message),
+                onClick = actionRunCallback<AnotherMessageAction>(idParam ?: actionParametersOf()),
+            ),
+            stored?.let {
+                CardAction(
+                    icon = if (it.isFavorite) R.drawable.ic_widget_favorite else R.drawable.ic_widget_favorite_border,
+                    description = res.getString(
+                        if (it.isFavorite) R.string.widget_action_unlove else R.string.widget_action_love
+                    ),
+                    onClick = actionRunCallback<LoveMessageAction>(idParam ?: actionParametersOf()),
+                )
+            },
+        )
 
         provideContent {
             WidgetTextCard(
@@ -102,14 +147,15 @@ class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widge
                 body = body,
                 footer = null,
                 onClick = WidgetActions.open(LocalContext.current, NotificationRoutes.MOTIVATIONAL_LIBRARY),
+                actions = actions,
             )
         }
     }
 
     /** Los mensajes guardados están en español; para otros idiomas, los traducidos. */
-    private fun fallbackMessage(localized: Context, today: LocalDate): String {
+    private fun fallbackMessage(localized: Context, today: LocalDate, offset: Int): String {
         val messages = localized.resources.getStringArray(R.array.widget_messages)
-        return messages[DailyPick.index(today.toEpochDay(), messages.size, salt = MESSAGE_SALT)]
+        return messages[DailyPick.index(today.toEpochDay(), messages.size, salt = MESSAGE_SALT, offset = offset)]
     }
 
     private suspend fun storedMessage(context: Context, today: LocalDate): MotivationalMessage? =
@@ -133,6 +179,8 @@ class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widge
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val dao = db.motivationalMessageDao()
         val todayKey = today.toString()
+        // El último que se enseñó (hoy, si se pidió otro, o ayer): no se repite.
+        val previousId = prefs.getString(KEY_MESSAGE_ID, null)
 
         // El de hoy, si ya se eligió y sigue siendo válido. Puede haber dejado de
         // serlo: la versión anterior admitía otras categorías, el usuario pudo
@@ -150,22 +198,26 @@ class MotivationalMessageWidget : GlanceAppWidget(errorUiLayout = R.layout.widge
         var longFallback: MotivationalMessage? = null
         repeat(MAX_PICKS) {
             val picked = dao.getSmartRandomMessage(selection.categories, selection.tones) ?: return@repeat
-            if (!WidgetMessages.isShowable(picked.content)) return@repeat
-            if (WidgetMessages.fitsWidget(picked.content)) return keepForToday(prefs, todayKey, picked)
+            if (picked.id == previousId || !WidgetMessages.isShowable(picked.content)) return@repeat
+            if (WidgetMessages.fitsWidget(picked.content)) return keepForToday(prefs, todayKey, picked, dao)
             if (longFallback == null) longFallback = picked
         }
-        return longFallback?.let { keepForToday(prefs, todayKey, it) }
+        return longFallback?.let { keepForToday(prefs, todayKey, it, dao) }
     }
 
-    private fun keepForToday(
+    private suspend fun keepForToday(
         prefs: android.content.SharedPreferences,
         todayKey: String,
         message: MotivationalMessage,
+        dao: com.momentummm.app.data.dao.MotivationalMessageDao,
     ): MotivationalMessage {
         prefs.edit()
             .putString(KEY_MESSAGE_DATE, todayKey)
             .putString(KEY_MESSAGE_ID, message.id)
             .apply()
+        // Contado como mostrado: así la notificación no repite el mensaje que ya
+        // está todo el día en la pantalla de inicio, y «Otro» no lo vuelve a sacar.
+        runCatching { dao.markAsShown(message.id) }
         return message
     }
 }

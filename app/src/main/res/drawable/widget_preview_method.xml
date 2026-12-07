@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Previsualización del widget «Tu método» en Android 8-11 (antes reutilizaba la
+     de la Frase del día): etiqueta, el bloque de ahora, quién has decidido ser y
+     los atajos «Dejar pasar el impulso» y «Anotar una distracción». -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="110dp"
+    android:viewportWidth="250"
+    android:viewportHeight="110">
+    <path
+        android:fillColor="@color/widget_surface"
+        android:pathData="M16,0h218a16,16 0,0 1,16,16v78a16,16 0,0 1,-16,16h-218a16,16 0,0 1,-16,-16v-78a16,16 0,0 1,16,-16z" />
+    <path
+        android:fillColor="@color/widget_accent"
+        android:pathData="M17,16h54a3,3 0,0 1,3,3v0a3,3 0,0 1,-3,3h-54a3,3 0,0 1,-3,-3v-0a3,3 0,0 1,3,-3z" />
+    <path
+        android:fillAlpha="0.8"
+        android:fillColor="@color/widget_on_surface"
+        android:pathData="M18.5,32h167a4.5,4.5 0,0 1,4.5,4.5v0a4.5,4.5 0,0 1,-4.5,4.5h-167a4.5,4.5 0,0 1,-4.5,-4.5v-0a4.5,4.5 0,0 1,4.5,-4.5z" />
+    <path
+        android:fillAlpha="0.8"
+        android:fillColor="@color/widget_on_surface"
+        android:pathData="M18.5,48h111a4.5,4.5 0,0 1,4.5,4.5v0a4.5,4.5 0,0 1,-4.5,4.5h-111a4.5,4.5 0,0 1,-4.5,-4.5v-0a4.5,4.5 0,0 1,4.5,-4.5z" />
+    <path
+        android:fillColor="@color/widget_on_surface_variant"
+        android:pathData="M17,70h90a3,3 0,0 1,3,3v0a3,3 0,0 1,-3,3h-90a3,3 0,0 1,-3,-3v-0a3,3 0,0 1,3,-3z" />
+    <path
+        android:fillColor="@color/widget_track"
+        android:pathData="M200,35.0a18,18 0,1 1,36,0a18,18 0,1 1,-36,0z" />
+    <group
+        android:scaleX="0.8333"
+        android:scaleY="0.8333"
+        android:translateX="208"
+        android:translateY="25">
+        <path
+            android:fillColor="@color/widget_accent"
+            android:pathData="M15,1H9v2h6V1zM11,14h2V8h-2v6zM19.03,7.39l1.42,-1.42c-0.43,-0.51 -0.9,-0.99 -1.41,-1.41l-1.42,1.42C16.07,4.74 14.12,4 12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9 9,-4.03 9,-9c0,-2.12 -0.74,-4.07 -1.97,-5.61zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z" />
+    </group>
+    <path
+        android:fillColor="@color/widget_track"
+        android:pathData="M200,75.0a18,18 0,1 1,36,0a18,18 0,1 1,-36,0z" />
+    <group
+        android:scaleX="0.8333"
+        android:scaleY="0.8333"
+        android:translateX="208"
+        android:translateY="65">
+        <path
+            android:fillColor="@color/widget_accent"
+            android:pathData="M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25zM20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z" />
+    </group>
+</vector>

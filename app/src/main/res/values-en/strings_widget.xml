@@ -18,7 +18,7 @@
         <item quantity="one">year</item>
         <item quantity="other">years</item>
     </plurals>
-    <string name="widget_life_grid_cd">%1$s of %2$s weeks lived</string>
+    <string name="widget_life_grid_cd">%1$s of %2$s weeks lived. You are in week %3$s.</string>
     <string name="widget_life_empty_title">Add your date of birth</string>
     <string name="widget_life_empty_body">Tap to see your life in weeks</string>
 
@@ -32,13 +32,28 @@
         <item quantity="other">left</item>
     </plurals>
     <string name="widget_year_progress_cd">%1$s of %2$s has gone by</string>
+    <plurals name="widget_year_weeks_left">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="widget_year_weeks_left_cd">
+        <item quantity="one">%1$s week left.</item>
+        <item quantity="other">%1$s weeks left.</item>
+    </plurals>
 
     <string name="widget_quote_label">Quote of the day</string>
     <string name="widget_quote_author">— %1$s</string>
     <string name="widget_message_label">A message for today</string>
+    <string name="widget_action_another_quote">Another quote</string>
+    <string name="widget_action_another_message">Another message</string>
+    <string name="widget_action_love">Love it: save to favorites</string>
+    <string name="widget_action_unlove">Remove from favorites</string>
+    <string name="widget_action_log_distraction">Log a distraction</string>
+    <string name="widget_action_urge">Let the urge pass</string>
 
     <string name="widget_settings_widget_motivational_title">Motivational message</string>
     <string name="widget_settings_widget_motivational_desc">A different Momentum message every day</string>
+    <string name="widget_settings_widget_method_desc">What is planned now, plus two shortcuts: let an urge pass and log a distraction</string>
     <string name="widget_settings_add_button">Add</string>
     <string name="widget_settings_add_cd">Add “%1$s” to the home screen</string>
     <string name="widget_settings_pin_unsupported">Your home screen doesn\'t let you add it from here. Long-press an empty space, choose “Widgets” and look for Momentum.</string>

@@ -18,7 +18,7 @@
         <item quantity="one">ano</item>
         <item quantity="other">anos</item>
     </plurals>
-    <string name="widget_life_grid_cd">%1$s de %2$s semanas vividas</string>
+    <string name="widget_life_grid_cd">%1$s de %2$s semanas vividas. Você está na semana %3$s.</string>
     <string name="widget_life_empty_title">Adicione sua data de nascimento</string>
     <string name="widget_life_empty_body">Toque para ver sua vida em semanas</string>
 
@@ -32,13 +32,28 @@
         <item quantity="other">restantes</item>
     </plurals>
     <string name="widget_year_progress_cd">%1$s do ano de %2$s já passou</string>
+    <plurals name="widget_year_weeks_left">
+        <item quantity="one">semana</item>
+        <item quantity="other">semanas</item>
+    </plurals>
+    <plurals name="widget_year_weeks_left_cd">
+        <item quantity="one">Falta %1$s semana.</item>
+        <item quantity="other">Faltam %1$s semanas.</item>
+    </plurals>
 
     <string name="widget_quote_label">Frase do dia</string>
     <string name="widget_quote_author">— %1$s</string>
     <string name="widget_message_label">Mensagem para hoje</string>
+    <string name="widget_action_another_quote">Outra frase</string>
+    <string name="widget_action_another_message">Outra mensagem</string>
+    <string name="widget_action_love">Adorei: salvar nos favoritos</string>
+    <string name="widget_action_unlove">Remover dos favoritos</string>
+    <string name="widget_action_log_distraction">Anotar uma distração</string>
+    <string name="widget_action_urge">Deixar o impulso passar</string>
 
     <string name="widget_settings_widget_motivational_title">Mensagem motivacional</string>
     <string name="widget_settings_widget_motivational_desc">Uma mensagem do Momentum diferente a cada dia</string>
+    <string name="widget_settings_widget_method_desc">O que está planejado agora e dois atalhos: deixar o impulso passar e anotar uma distração</string>
     <string name="widget_settings_add_button">Adicionar</string>
     <string name="widget_settings_add_cd">Adicionar “%1$s” à tela inicial</string>
     <string name="widget_settings_pin_unsupported">Sua tela inicial não permite adicionar daqui. Toque e segure um espaço vazio, escolha “Widgets” e procure o Momentum.</string>

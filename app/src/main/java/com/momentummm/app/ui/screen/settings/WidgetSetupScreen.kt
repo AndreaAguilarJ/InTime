@@ -48,8 +48,10 @@ import com.momentummm.app.widget.LifeWeeksGridBitmap
 import com.momentummm.app.widget.LifeWeeksGridLayout
 import com.momentummm.app.widget.LifeWeeksWidget
 import com.momentummm.app.widget.LifeWeeksWidgetReceiver
+import com.momentummm.app.widget.MethodWidgetReceiver
 import com.momentummm.app.widget.MotivationalMessageWidgetReceiver
 import com.momentummm.app.widget.QuoteWidgetReceiver
+import com.momentummm.app.widget.WidgetNowColor
 import com.momentummm.app.widget.WidgetRefresher
 import com.momentummm.app.widget.YearProgressWidgetReceiver
 import kotlinx.coroutines.flow.flowOf
@@ -214,7 +216,8 @@ private data class WidgetEntry(
     val receiver: Class<*>
 )
 
-// Antes faltaba el Mensaje motivacional: existía en el selector, pero no aquí.
+// Antes faltaban el Mensaje motivacional y «Tu método»: existían en el selector,
+// pero no aquí.
 private val WIDGETS = listOf(
     WidgetEntry(
         R.string.widget_settings_widget_life_weeks_title,
@@ -239,6 +242,12 @@ private val WIDGETS = listOf(
         R.string.widget_settings_widget_motivational_desc,
         Icons.Default.AutoAwesome,
         MotivationalMessageWidgetReceiver::class.java
+    ),
+    WidgetEntry(
+        R.string.method_widget_name,
+        R.string.widget_settings_widget_method_desc,
+        Icons.Default.Shield,
+        MethodWidgetReceiver::class.java
     )
 )
 
@@ -408,7 +417,8 @@ private fun LifeWeeksPreview(weeksLived: Int, totalWeeks: Int?, livedColor: Colo
                             weeksLived = weeksLived,
                             yearsLived = yearsLived,
                             livedColor = livedColor.toArgb(),
-                            futureColor = futureColor.toArgb()
+                            futureColor = futureColor.toArgb(),
+                            nowColor = WidgetNowColor.pick(livedColor.toArgb(), futureColor.toArgb())
                         ).asImageBitmap()
                     }
                 }

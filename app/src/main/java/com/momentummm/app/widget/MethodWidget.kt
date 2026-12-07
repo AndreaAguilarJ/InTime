@@ -21,6 +21,10 @@ import com.momentummm.app.notification.NotificationRoutes
  * has decidido ser. El libro pide que la pantalla de inicio recuerde lo que
  * quieres hacer; esto lo pone a la vista sin abrir ninguna app.
  *
+ * Dos botones llevan directos a las dos herramientas que se usan en el momento:
+ * anotar qué te ha distraído (el diario) y dejar pasar el impulso (diez
+ * minutos). Abrir la app y buscarlas era justo el rodeo que da tiempo a ceder.
+ *
  * Se repinta al cambiar el método (MethodViewModel), en cada límite de bloque
  * (alarma de MethodReminders) y, como respaldo, cada media hora.
  */
@@ -49,15 +53,31 @@ class MethodWidget : GlanceAppWidget(errorUiLayout = R.layout.widget_error) {
             else -> null
         }
         val label = res.getString(R.string.method_widget_name)
+        val logLabel = res.getString(R.string.widget_action_log_distraction)
+        val urgeLabel = res.getString(R.string.widget_action_urge)
 
         provideContent {
+            val widgetContext = LocalContext.current
             WidgetTextCard(
                 label = label,
                 body = body,
                 footer = footer,
                 onClick = WidgetActions.open(
-                    LocalContext.current,
+                    widgetContext,
                     if (due != null) NotificationRoutes.METHOD_PACTS else NotificationRoutes.METHOD_HUB
+                ),
+                // El impulso primero: si solo cabe un botón, es el que evita ceder.
+                actions = listOf(
+                    CardAction(
+                        icon = R.drawable.ic_widget_urge,
+                        description = urgeLabel,
+                        onClick = WidgetActions.open(widgetContext, NotificationRoutes.METHOD_URGE),
+                    ),
+                    CardAction(
+                        icon = R.drawable.ic_widget_log,
+                        description = logLabel,
+                        onClick = WidgetActions.open(widgetContext, NotificationRoutes.METHOD_LOG),
+                    ),
                 ),
             )
         }

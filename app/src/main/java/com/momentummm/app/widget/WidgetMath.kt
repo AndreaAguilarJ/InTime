@@ -21,7 +21,21 @@ data class YearProgress(
     /** Día del año de hoy, empezando en 1. */
     val dayOfYear: Int,
     val daysInYear: Int,
+    /** Mes en curso (1-12) y su avance, para la barra del mes. */
+    val month: Int = 1,
+    val dayOfMonth: Int = 1,
+    val daysInMonth: Int = 31,
 ) {
+    /**
+     * Semanas que quedan, redondeadas y nunca menos de una mientras quede un día.
+     * Momentum piensa la vida en semanas: «quedan 4 semanas» se siente más cerca
+     * que «quedan 25 días». Redondeando hacia arriba, el 1 de enero decía 53 (365
+     * días son 52 semanas y un día); así dice 52.
+     */
+    val weeksLeft: Int get() = ((daysLeft + 3) / 7).coerceAtLeast(1)
+
+    /** Fracción del mes en curso ya terminada, con el mismo criterio que el año. */
+    val monthFraction: Float get() = (dayOfMonth - 1).toFloat() / daysInMonth
     val daysPassed: Int get() = dayOfYear - 1
 
     /** Incluye hoy. [daysPassed] + [daysLeft] = [daysInYear]. */
@@ -38,8 +52,29 @@ data class YearProgress(
 
     companion object {
         fun of(date: LocalDate): YearProgress =
-            YearProgress(date.year, date.dayOfYear, date.lengthOfYear())
+            YearProgress(
+                year = date.year,
+                dayOfYear = date.dayOfYear,
+                daysInYear = date.lengthOfYear(),
+                month = date.monthValue,
+                dayOfMonth = date.dayOfMonth,
+                daysInMonth = date.lengthOfMonth(),
+            )
     }
+}
+
+/**
+ * «Otra frase» y «Otro mensaje»: cuántas veces se pidió otro HOY. Se guarda con
+ * la fecha para que mañana se vuelva a empezar por el del día, sin arrastrar lo
+ * que se pidió ayer. Formato: `aaaa-mm-dd|n`.
+ */
+object DayOffset {
+    fun current(stored: String?, today: String): Int {
+        val (date, count) = stored?.split('|')?.takeIf { it.size == 2 } ?: return 0
+        return if (date == today) count.toIntOrNull()?.coerceAtLeast(0) ?: 0 else 0
+    }
+
+    fun next(stored: String?, today: String): String = "$today|${current(stored, today) + 1}"
 }
 
 /**
@@ -52,10 +87,13 @@ data class YearProgress(
  */
 object DailyPick {
 
-    /** @param salt desplaza la secuencia para que dos widgets no avancen a la par. */
-    fun index(epochDay: Long, size: Int, salt: Int = 0): Int {
+    /**
+     * @param salt desplaza la secuencia para que dos widgets no avancen a la par.
+     * @param offset veces que el usuario pidió otro hoy (ver [DayOffset]).
+     */
+    fun index(epochDay: Long, size: Int, salt: Int = 0, offset: Int = 0): Int {
         require(size > 0) { "No hay elementos entre los que elegir" }
-        return Math.floorMod(epochDay + salt, size.toLong()).toInt()
+        return Math.floorMod(epochDay + salt + offset, size.toLong()).toInt()
     }
 }
 
@@ -183,18 +221,81 @@ object LifeWeeksGridLayout {
     /** Estado de cada punto, para dibujarlo y para probarlo. */
     enum class Fill { LIVED, CURRENT, FUTURE }
 
+    /** Posición del punto «estás aquí», o null si la vida ya no cabe en la cuadrícula. */
+    fun currentIndex(layout: Layout, lifeYears: Int, weeksLived: Int, yearsLived: Int): Int? {
+        val (index, cells) = when (layout.unit) {
+            Unit.WEEK -> weeksLived to lifeYears * WEEKS_PER_YEAR
+            Unit.YEAR -> yearsLived to lifeYears
+        }
+        return index.takeIf { it in 0 until cells }
+    }
+
     /**
      * @param index posición del punto en orden de lectura.
      * @param weeksLived semanas completas vividas.
      * @param yearsLived años cumplidos.
      */
     fun fill(layout: Layout, index: Int, weeksLived: Int, yearsLived: Int): Fill = when (layout.unit) {
-        Unit.WEEK -> if (index < weeksLived) Fill.LIVED else Fill.FUTURE
+        // La semana que se está viviendo se marca aparte, como el año en curso:
+        // antes se pintaba como «por vivir» y en 4.000 puntos no se veía dónde
+        // estás ahora.
+        Unit.WEEK -> when {
+            index < weeksLived -> Fill.LIVED
+            index == weeksLived -> Fill.CURRENT
+            else -> Fill.FUTURE
+        }
         // El año en curso no está vivido ni por vivir: se marca aparte.
         Unit.YEAR -> when {
             index < yearsLived -> Fill.LIVED
             index == yearsLived -> Fill.CURRENT
             else -> Fill.FUTURE
         }
+    }
+}
+
+/**
+ * Color del punto «estás aquí» de «Mi vida en semanas». Antes era el color de lo
+ * vivido a medio transparentar: con 4.000 puntos de 2 px no se distinguía. Ahora
+ * es un color que contrasta con los dos que eligió el usuario: ámbar, y si lo
+ * vivido o lo por vivir ya es de un tono cercano, cian o, si no, magenta.
+ */
+object WidgetNowColor {
+
+    const val AMBER: Int = 0xFFF59E0B.toInt()
+    const val CYAN: Int = 0xFF0891B2.toInt()
+    const val MAGENTA: Int = 0xFFDB2777.toInt()
+
+    /** Grados de tono por debajo de los cuales dos colores se confunden. */
+    private const val MIN_HUE_DISTANCE = 50f
+
+    /** Diferencia entre canales por debajo de la cual un color es gris (sin tono). */
+    private const val GREY_SPREAD = 0.12f
+
+    fun pick(livedArgb: Int, futureArgb: Int): Int =
+        listOf(AMBER, CYAN, MAGENTA).firstOrNull { candidate ->
+            !closeHue(candidate, livedArgb) && !closeHue(candidate, futureArgb)
+        } ?: AMBER
+
+    /** Tono en grados (0-360), o null si el color es gris, blanco o negro. */
+    fun hue(argb: Int): Float? {
+        val r = (argb shr 16 and 0xFF) / 255f
+        val g = (argb shr 8 and 0xFF) / 255f
+        val b = (argb and 0xFF) / 255f
+        val max = maxOf(r, g, b)
+        val spread = max - minOf(r, g, b)
+        if (spread < GREY_SPREAD) return null
+        val sector = when (max) {
+            r -> ((g - b) / spread).mod(6f)
+            g -> (b - r) / spread + 2f
+            else -> (r - g) / spread + 4f
+        }
+        return sector * 60f
+    }
+
+    private fun closeHue(a: Int, b: Int): Boolean {
+        val ha = hue(a) ?: return false
+        val hb = hue(b) ?: return false
+        val distance = kotlin.math.abs(ha - hb)
+        return minOf(distance, 360f - distance) < MIN_HUE_DISTANCE
     }
 }

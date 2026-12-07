@@ -313,13 +313,13 @@ class WidgetTextFitTest {
         // Frase del día con su tamaño inicial mínimo (110 dp de alto).
         val card = WidgetTextFit.card(
             text = longQuote, widthDp = 250f, heightDp = 110f, paddingDp = 14f,
-            labelAllowed = true, hasFooter = true, fontScale = 1f,
+            labelAllowed = true, footer = "— Séneca", fontScale = 1f,
         )
         assertFalse(card.showLabel)
         // Con sitio de sobra, la etiqueta se queda y la frase entra entera.
         val roomy = WidgetTextFit.card(
             text = longQuote, widthDp = 250f, heightDp = 220f, paddingDp = 14f,
-            labelAllowed = true, hasFooter = true, fontScale = 1f,
+            labelAllowed = true, footer = "— Séneca", fontScale = 1f,
         )
         assertTrue(roomy.showLabel)
         assertEquals(longQuote, roomy.body.text)
@@ -329,7 +329,7 @@ class WidgetTextFitTest {
     fun `siempre cabe al menos una linea`() {
         val card = WidgetTextFit.card(
             text = longQuote, widthDp = 110f, heightDp = 40f, paddingDp = 10f,
-            labelAllowed = false, hasFooter = false, fontScale = 1f,
+            labelAllowed = false, footer = null, fontScale = 1f,
         )
         assertEquals(1, card.body.maxLines)
         assertTrue(card.body.text.endsWith("…"))

@@ -176,7 +176,7 @@ class WidgetGuardTest {
         // Glance no pone puntos suspensivos.
         val plurals = listOf(
             "widget_life_weeks_lived", "widget_life_weeks_left", "widget_life_years",
-            "widget_year_days_passed", "widget_year_days_left",
+            "widget_year_days_passed", "widget_year_days_left", "widget_year_weeks_left",
         )
         (listOf("values") + languages).forEach { dir ->
             val text = File(main, "res/$dir/strings_widget.xml").readText()
