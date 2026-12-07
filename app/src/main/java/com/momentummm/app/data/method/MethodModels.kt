@@ -56,6 +56,13 @@ enum class TriggerCause { INTERNAL, EXTERNAL, PLANNING }
 @Serializable
 enum class EntrySource { MANUAL, BLOCK_SCREEN, PAUSE, URGE_EXERCISE }
 
+/**
+ * Qué pasó con el impulso anotado. Sin valor = solo se anotó lo que se sentía.
+ * Decidir no abrir la app es una victoria, no una distracción más.
+ */
+@Serializable
+enum class Outcome { RESISTED, GAVE_IN }
+
 @Serializable
 enum class PactStatus { ACTIVE, KEPT, BROKEN }
 
@@ -109,6 +116,7 @@ data class DistractionEntry(
     /** Fuerza del impulso (0-10) antes y después del ejercicio, si se hizo. */
     val urgeBefore: Int? = null,
     val urgeAfter: Int? = null,
+    val outcome: Outcome? = null,
 )
 
 /** Intento de abrir una app tragaperras durante un bloque protegido. */
@@ -243,6 +251,10 @@ data class MethodState(
     val jar: List<String> = emptyList(),
     val jarSeeded: Boolean = false,
     val challenges: List<TaskChallenge> = emptyList(),
+    /** Reto en marcha. Se guarda para no perderlo al salir de la pantalla. */
+    val activeChallenge: TaskChallenge? = null,
+    /** Cuándo se revisó la primera app: las instaladas después cuentan como nuevas. */
+    val auditStartedAt: Long = 0L,
     val family: FamilyAgreement? = null,
     val readiness: Set<Int> = emptySet(),
     val reminders: ReminderSettings = ReminderSettings(),

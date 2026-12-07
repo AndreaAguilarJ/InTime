@@ -1,10 +1,7 @@
 package com.momentummm.app.ui.screen.method
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,7 +62,9 @@ import kotlinx.coroutines.delay
 fun UrgeSurfScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var step by rememberSaveable { mutableIntStateOf(0) }
-    var feeling by remember { mutableStateOf<Feeling?>(null) }
+    // Se guarda por nombre para sobrevivir a girar la pantalla, como el resto.
+    var feelingName by rememberSaveable { mutableStateOf<String?>(null) }
+    val feeling = feelingName?.let { name -> Feeling.entries.firstOrNull { it.name == name } }
     var bodyPlace by rememberSaveable { mutableStateOf("") }
     var before by rememberSaveable { mutableIntStateOf(6) }
     var after by rememberSaveable { mutableIntStateOf(6) }
@@ -82,7 +81,7 @@ fun UrgeSurfScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewModel())
                         options = Feeling.entries,
                         isSelected = { it == feeling },
                         label = { stringResource(MethodLabels.feeling(it)) },
-                        onToggle = { feeling = it }
+                        onToggle = { feelingName = it.name }
                     )
                 }
                 item {
@@ -218,11 +217,12 @@ private fun BreathingGuide(onFinished: () -> Unit) {
         onFinished()
     }
 
-    val transition = rememberInfiniteTransition(label = "breath")
-    val scale by transition.animateFloat(
-        initialValue = 0.7f,
-        targetValue = if (animate) 1f else 0.7f,
-        animationSpec = infiniteRepeatable(tween(5_000, easing = LinearEasing), RepeatMode.Reverse),
+    // El círculo sigue al texto: crece los 4 s de «Toma aire» y encoge los 6 s
+    // de «Suéltalo». Antes iba a 5 s fijos en cada sentido y a mitad de la
+    // respiración el círculo crecía mientras el texto pedía soltar el aire.
+    val scale by animateFloatAsState(
+        targetValue = if (!animate) 0.85f else if (inhaling) 1f else 0.7f,
+        animationSpec = tween(durationMillis = if (inhaling) 4_000 else 6_000, easing = LinearEasing),
         label = "breathScale"
     )
 

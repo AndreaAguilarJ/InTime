@@ -40,7 +40,9 @@ import com.momentummm.app.data.method.EntrySource
 import com.momentummm.app.data.method.Feeling
 import com.momentummm.app.data.method.MethodStore
 import com.momentummm.app.data.method.MinuteFormat
+import com.momentummm.app.data.method.Outcome
 import com.momentummm.app.data.method.TacticSuggestions
+import androidx.compose.ui.res.pluralStringResource
 import com.momentummm.app.data.method.TriggerCause
 import com.momentummm.app.data.method.WeeklyReview
 import com.momentummm.app.ui.system.ButtonSize
@@ -224,6 +226,13 @@ fun DistractionLogScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMo
                                 modifier = Modifier.weight(1f)
                             )
                         }
+                        if (week.resisted > 0) {
+                            Text(
+                                text = pluralStringResource(R.plurals.method_review_resisted, week.resisted, week.resisted),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.momentum.success
+                            )
+                        }
                         week.topFeelings.firstOrNull()?.let { (feeling, count) ->
                             Text(
                                 text = stringResource(
@@ -281,6 +290,11 @@ private fun EntryRow(entry: DistractionEntry, onDelete: () -> Unit) {
         entry.cause?.let { add(stringResource(MethodLabels.cause(it))) }
         if (entry.urgeBefore != null && entry.urgeAfter != null) {
             add(stringResource(R.string.method_log_urge_change, entry.urgeBefore, entry.urgeAfter))
+        }
+        when (entry.outcome) {
+            Outcome.RESISTED -> add(stringResource(R.string.method_log_resisted))
+            Outcome.GAVE_IN -> add(stringResource(R.string.method_log_gave_in))
+            null -> Unit
         }
     }
     Row(

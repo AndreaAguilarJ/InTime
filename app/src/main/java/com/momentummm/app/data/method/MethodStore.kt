@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.util.UUID
@@ -26,6 +27,9 @@ private val Context.methodDataStore by preferencesDataStore(name = "method_store
  * un fallo aquí no puede borrar el método del usuario.
  */
 object MethodCodec {
+    /** Un reto abierto más de un día se da por abandonado. */
+    private const val MAX_CHALLENGE_MS = 24 * 3_600_000L
+
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = false
@@ -40,8 +44,16 @@ object MethodCodec {
         return runCatching { json.decodeFromString(MethodState.serializer(), raw) }.getOrNull()
     }
 
-    /** Recorta las listas que crecen solas para que el estado no engorde. */
-    fun trim(state: MethodState): MethodState = state.copy(
+    /**
+     * Recorta las listas que crecen solas para que el estado no engorde, y
+     * quita lo que ya caducó: el bloque puntual terminado, los permisos de 15
+     * minutos vencidos y las pausas que ya no cuentan.
+     */
+    fun trim(state: MethodState, now: Long = System.currentTimeMillis()): MethodState = state.copy(
+        adHoc = state.adHoc?.takeIf { it.endAt > now },
+        passes = state.passes.filter { it.until > now },
+        pauses = state.pauses.filter { now - it.startedAt < PausePolicy.WAIT_MS + PausePolicy.READY_VALID_MS },
+        activeChallenge = state.activeChallenge?.takeIf { now - it.startedAt < MAX_CHALLENGE_MS },
         entries = state.entries.sortedByDescending { it.at }.take(MethodState.MAX_ENTRIES),
         attempts = state.attempts.sortedByDescending { it.at }.take(MethodState.MAX_ATTEMPTS),
         reads = state.reads.sortedByDescending { it.savedAt }.take(MethodState.MAX_READS),
@@ -76,10 +88,34 @@ class MethodStore private constructor(private val context: Context) {
         return MethodCodec.decode(prefs?.get(key)) ?: state.value
     }
 
-    suspend fun update(transform: (MethodState) -> MethodState) {
+    /** Aplica [transform] al estado guardado y devuelve el resultado ya escrito. */
+    suspend fun update(transform: (MethodState) -> MethodState): MethodState {
+        var written = MethodState()
         context.methodDataStore.edit { prefs ->
             val current = MethodCodec.decode(prefs[key]) ?: MethodState()
-            prefs[key] = MethodCodec.encode(MethodCodec.trim(transform(current)))
+            written = MethodCodec.trim(transform(current))
+            prefs[key] = MethodCodec.encode(written)
+        }
+        return written
+    }
+
+    /**
+     * Escribe en el ámbito del propio almacén, que vive lo que el proceso.
+     *
+     * Las pantallas no pueden usar el suyo: «Guardar y terminar» del ejercicio
+     * guardaba y cerraba la pantalla en el mismo toque, el ViewModel se
+     * destruía y su corrutina se cancelaba antes de llegar al disco, así que el
+     * ejercicio se perdía. [afterWrite] corre con el estado ya escrito.
+     */
+    fun launchUpdate(
+        transform: (MethodState) -> MethodState,
+        afterWrite: suspend (MethodState) -> Unit = {},
+    ) {
+        scope.launch {
+            runCatching {
+                val written = update(transform)
+                afterWrite(written)
+            }.onFailure { Log.e(TAG, "No se pudo guardar el método", it) }
         }
     }
 
@@ -104,12 +140,17 @@ class MethodStore private constructor(private val context: Context) {
         s.copy(pauses = s.pauses.filterNot { it.packageName == packageName })
     }
 
-    suspend fun recordAttempt(packageName: String, blockLabel: String, now: Long) = update { s ->
-        val recent = s.attempts.firstOrNull { it.packageName == packageName }
-        // El monitor pasa cada dos segundos: un intento es una apertura, no cada vuelta.
-        if (recent != null && now - recent.at < ATTEMPT_DEDUP_MS) s
-        else s.copy(attempts = listOf(PlanAttempt(now, packageName, blockLabel)) + s.attempts)
-    }
+    /** Apunta qué pasó con el impulso más reciente de esa app (ver [MethodOutcomes]). */
+    suspend fun recordOutcome(
+        packageName: String,
+        outcome: Outcome,
+        now: Long,
+        fallback: DistractionEntry?,
+    ) = update { s -> s.copy(entries = MethodOutcomes.apply(s.entries, packageName, outcome, now, fallback)) }
+
+    // El monitor pasa cada dos segundos: un intento es una apertura, no cada vuelta.
+    suspend fun recordAttempt(packageName: String, blockLabel: String, now: Long) =
+        update { s -> s.withAttempt(packageName, blockLabel, now) }
 
     suspend fun saveRead(url: String, title: String, now: Long): Boolean {
         var added = false
@@ -129,7 +170,6 @@ class MethodStore private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "MethodStore"
-        private const val ATTEMPT_DEDUP_MS = 60_000L
 
         @Volatile
         private var instance: MethodStore? = null

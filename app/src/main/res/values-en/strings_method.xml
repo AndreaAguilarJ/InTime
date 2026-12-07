@@ -64,7 +64,6 @@
     <string name="method_tactic_rest">Rest for real</string>
 
     <string name="method_block_reason">Your plan: «%1$s» until %2$s</string>
-    <string name="method_entry_skipped">I didn\'t open it</string>
     <string name="method_overlay_why_label">What matters to you</string>
     <string name="method_overlay_why_fallback">This time was meant for something else. Write your why in Your method and it will show up here.</string>
     <string name="method_overlay_feeling_question">What were you feeling right before opening it?</string>
@@ -89,8 +88,6 @@
     <string name="method_notif_ritual_text">Read who you have decided to be before touching anything else.</string>
     <string name="method_notif_bedroom_title">Time to leave the phone outside</string>
     <string name="method_notif_bedroom_text">Charge it outside the bedroom. It will still be there tomorrow.</string>
-    <string name="method_notif_pause_title">Your pause is over</string>
-    <string name="method_notif_pause_text">If you still want to open %1$s, you can now. If the urge passed, even better.</string>
     <string name="method_notif_pact_title">Your pact\'s deadline has passed</string>
     <string name="method_notif_pact_text">Did you keep «%1$s»? Tell Momentum and the person you agreed it with.</string>
     <string name="method_notif_block_title">«%1$s» is starting</string>
@@ -406,7 +403,7 @@
     <string name="method_sign_default">I\'m focusing</string>
     <string name="method_sign_show">Show the sign</string>
     <string name="method_sign_back_at">Back at %1$s</string>
-    <string name="method_sign_close">Remove the sign</string>
+    <string name="method_sign_close">End now</string>
     <string name="method_sign_block_label">Focus</string>
     <string name="method_sign_share">Let people know I\'m unavailable</string>
     <string name="method_sign_share_text">I\'m in a focus session. I\'ll reply at %1$s.</string>
@@ -629,6 +626,42 @@
         <item>Phones out of the bedroom and a fixed time to switch off the internet. The time you get back is for each other.</item>
         <item>At work, if you can\'t talk about being always available, the problem is culture, not technique. Start with something small, like one night off a week.</item>
     </string-array>
+
+    <string name="method_block_plan_title">This time is for «%1$s»</string>
+    <string name="method_block_plan_until">You\'ll have it back at %1$s</string>
+    <string name="method_perm_title">A permission is missing so your method can block</string>
+    <string name="method_perm_usage">«Usage access»: without it Momentum can\'t tell which app is open.</string>
+    <string name="method_perm_overlay">«Display over other apps»: without it the pause and the block screen can\'t appear.</string>
+    <string name="method_perm_open">Open permissions</string>
+    <string name="method_setup_title">First steps · %1$d of %2$d</string>
+    <string name="method_setup_slots">Mark your slot-machine apps</string>
+    <string name="method_setup_slots_body">They\'re the ones you open without thinking. Momentum only blocks these, and only when you plan it.</string>
+    <string name="method_setup_why">Write your why</string>
+    <string name="method_setup_why_body">Who or what you want to give more attention to. You\'ll see it every time Momentum covers an app.</string>
+    <string name="method_setup_week">Plan your week</string>
+    <string name="method_setup_week_body">Set aside blocks for what matters. Protected ones cover your slot machines while they last.</string>
+    <string name="method_setup_log">Log your first distraction</string>
+    <string name="method_setup_log_body">Next time you catch yourself distracted, write down what you felt just before.</string>
+    <string name="method_setup_go">Do it now</string>
+    <plurals name="method_tool_notifications_new">
+        <item quantity="one">%d new app to review</item>
+        <item quantity="other">%d new apps to review</item>
+    </plurals>
+    <string name="method_notif_permission_denied">Without notification permission this reminder won\'t reach you. You can allow it in the phone settings.</string>
+    <string name="method_week_overlap">It overlaps with %1$s. When they coincide, the protected block wins.</string>
+    <string name="method_life_already">«%1$s» was already in your week.</string>
+    <string name="method_cleanup_search">Search apps</string>
+    <string name="method_filter_unclassified">Unsorted (%1$d)</string>
+    <string name="method_filter_slots">Slot machines (%1$d)</string>
+    <string name="method_filter_all">All (%1$d)</string>
+    <string name="method_cleanup_filter_empty">No apps in this list.</string>
+    <string name="method_log_resisted">You didn\'t open it</string>
+    <string name="method_log_gave_in">Opened after the pause</string>
+    <plurals name="method_review_resisted">
+        <item quantity="one">You chose not to open it %d time</item>
+        <item quantity="other">You chose not to open it %d times</item>
+    </plurals>
+    <string name="method_review_top_app">What pulled you off track most: %1$s (%2$d)</string>
 
     <string-array name="method_jar_seed">
         <item>Go to a park you don\'t know</item>

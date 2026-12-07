@@ -44,16 +44,22 @@ import com.momentummm.app.R
 import com.momentummm.app.data.method.AdHocBlock
 import com.momentummm.app.data.method.AppRole
 import com.momentummm.app.data.method.BlockMode
+import com.momentummm.app.data.method.MethodEnforcementRules
+import com.momentummm.app.data.method.MethodSetup
 import com.momentummm.app.data.method.MinuteFormat
 import com.momentummm.app.data.method.PactRules
+import com.momentummm.app.data.method.SetupStep
 import com.momentummm.app.data.method.TractionPlan
 import com.momentummm.app.data.method.WeeklyReview
 import com.momentummm.app.ui.system.ButtonSize
 import com.momentummm.app.ui.system.ButtonStyle
 import com.momentummm.app.ui.system.MomentumButton
 import com.momentummm.app.ui.system.MomentumDesign
+import com.momentummm.app.ui.system.StepProgress
 import com.momentummm.app.ui.theme.momentum
-import kotlinx.coroutines.delay
+import com.momentummm.app.util.BlockingCapabilities
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.ui.Alignment
 
 /** Rutas internas del método. Ver [methodGraph]. */
 object MethodRoutes {
@@ -86,14 +92,32 @@ fun MethodHubScreen(
     var showQuickLog by remember { mutableStateOf(false) }
     var showProtect by remember { mutableStateOf(false) }
 
-    // Reloj de la pantalla: el bloque activo cambia solo con la hora.
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(30_000)
-            now = System.currentTimeMillis()
-        }
+    // Reloj de la pantalla: el bloque activo cambia solo con la hora. Al
+    // proteger un rato se adelanta a mano para que el cambio se vea al instante.
+    val ticker = rememberNow()
+    var nudge by remember { mutableLongStateOf(0L) }
+    val now = maxOf(ticker, nudge)
+    val resumeTick = rememberResumeTick()
+    val apps by viewModel.apps.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.loadApps() }
+
+    // Permisos sin los que el método no puede tapar nada. Se releen al volver
+    // de Ajustes. Antes el usuario podía planear la semana entera y no ver
+    // ningún bloqueo, sin saber por qué.
+    val hasUsage = remember(resumeTick) { BlockingCapabilities.hasUsageStatsPermission(context) }
+    val canOverlay = remember(resumeTick) { BlockingCapabilities.canDrawOverlays(context) }
+    val canBlock = remember(resumeTick) { BlockingCapabilities.canEnforceBlocks(context) }
+    val methodWantsBlocking = MethodEnforcementRules.needsMonitoring(state, now) || state.blocks.any { it.protect }
+    val missingPermissions = buildList {
+        if (methodWantsBlocking && !hasUsage) add(R.string.method_perm_usage)
+        if ((state.pauseFirstEnabled && !canOverlay) || (methodWantsBlocking && !canBlock)) add(R.string.method_perm_overlay)
     }
+    val newApps = remember(apps, state.auditStartedAt, state.auditedApps) {
+        if (state.auditStartedAt == 0L) 0
+        else apps.count { it.installedAt > state.auditStartedAt && it.packageName !in state.auditedApps }
+    }
+    val setupDone = remember(state) { MethodSetup.done(state) }
+    val nextStep = remember(state) { MethodSetup.next(state) }
 
     val active = remember(state.blocks, state.adHoc, now) { TractionPlan.activeBlock(state.blocks, state.adHoc, now) }
     val next = remember(state.blocks, now) { TractionPlan.nextBlockStart(state.blocks, now) }
@@ -116,7 +140,7 @@ fun MethodHubScreen(
             onStart = { mode, minutes, label ->
                 val start = System.currentTimeMillis()
                 viewModel.update { it.copy(adHoc = AdHocBlock(label, mode, start, start + minutes * 60_000L)) }
-                now = start
+                nudge = start
                 showProtect = false
             }
         )
@@ -124,6 +148,77 @@ fun MethodHubScreen(
 
     MethodScaffold(title = stringResource(R.string.method_hub_title), onBack = onBack) {
         item { MethodIntro(stringResource(R.string.method_hub_intro)) }
+
+        if (missingPermissions.isNotEmpty()) {
+            item {
+                MethodGroup {
+                    Column(
+                        modifier = Modifier.padding(MomentumDesign.Spacing.medium),
+                        verticalArrangement = Arrangement.spacedBy(MomentumDesign.Spacing.small)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Icon(
+                                Icons.Filled.WarningAmber,
+                                contentDescription = null,
+                                tint = MaterialTheme.momentum.warning
+                            )
+                            Text(
+                                stringResource(R.string.method_perm_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(start = MomentumDesign.Spacing.small)
+                            )
+                        }
+                        missingPermissions.forEach { res ->
+                            Text(
+                                stringResource(res),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.momentum.textSecondary
+                            )
+                        }
+                        MomentumButton(onClick = { onNavigate("permissions_settings") }, size = ButtonSize.Small) {
+                            Text(stringResource(R.string.method_perm_open))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Primeros pasos: qué hacer primero para que el método funcione.
+        if (nextStep != null) {
+            item {
+                MethodGroup {
+                    Column(
+                        modifier = Modifier.padding(MomentumDesign.Spacing.medium),
+                        verticalArrangement = Arrangement.spacedBy(MomentumDesign.Spacing.small)
+                    ) {
+                        Text(
+                            stringResource(R.string.method_setup_title, setupDone.size, SetupStep.entries.size),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.momentum.textSecondary
+                        )
+                        StepProgress(currentStep = setupDone.size, totalSteps = SetupStep.entries.size)
+                        Text(
+                            stringResource(setupTitle(nextStep)),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            stringResource(setupBody(nextStep)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.momentum.textSecondary
+                        )
+                        MomentumButton(
+                            onClick = {
+                                if (nextStep == SetupStep.FIRST_LOG) showQuickLog = true
+                                else onNavigate(setupRoute(nextStep))
+                            },
+                            size = ButtonSize.Small
+                        ) { Text(stringResource(R.string.method_setup_go)) }
+                    }
+                }
+            }
+        }
 
         // ── Ahora ──────────────────────────────────────────────────────────
         item {
@@ -208,7 +303,6 @@ fun MethodHubScreen(
                 MethodDivider()
                 // La pausa vive en la superposición: sin ese permiso el servicio
                 // deja pasar la app y el interruptor no haría nada visible.
-                val canOverlay = remember(now) { android.provider.Settings.canDrawOverlays(context) }
                 MethodSwitchRow(
                     icon = Icons.Filled.HourglassTop,
                     title = stringResource(R.string.method_tool_pause),
@@ -291,12 +385,16 @@ fun MethodHubScreen(
                     onClick = { onNavigate(MethodRoutes.CLEANUP) }
                 )
                 MethodDivider()
+                // El libro pide revisar los avisos de cada app que se instale:
+                // aquí se ve cuántas llegaron desde la última revisión.
                 MethodToolRow(
                     icon = Icons.Filled.NotificationsActive,
                     title = stringResource(R.string.method_tool_notifications),
-                    subtitle = pluralStringResource(
+                    subtitle = if (newApps > 0) pluralStringResource(R.plurals.method_tool_notifications_new, newApps, newApps)
+                    else pluralStringResource(
                         R.plurals.method_tool_notifications_sub, state.auditedApps.size, state.auditedApps.size
                     ),
+                    accent = if (newApps > 0) MaterialTheme.momentum.warning else MaterialTheme.colorScheme.primary,
                     onClick = { onNavigate(MethodRoutes.NOTIFICATIONS) }
                 )
                 MethodDivider()
@@ -381,6 +479,27 @@ fun MethodHubScreen(
             )
         }
     }
+}
+
+private fun setupTitle(step: SetupStep): Int = when (step) {
+    SetupStep.MARK_SLOTS -> R.string.method_setup_slots
+    SetupStep.WRITE_WHY -> R.string.method_setup_why
+    SetupStep.PLAN_WEEK -> R.string.method_setup_week
+    SetupStep.FIRST_LOG -> R.string.method_setup_log
+}
+
+private fun setupBody(step: SetupStep): Int = when (step) {
+    SetupStep.MARK_SLOTS -> R.string.method_setup_slots_body
+    SetupStep.WRITE_WHY -> R.string.method_setup_why_body
+    SetupStep.PLAN_WEEK -> R.string.method_setup_week_body
+    SetupStep.FIRST_LOG -> R.string.method_setup_log_body
+}
+
+private fun setupRoute(step: SetupStep): String = when (step) {
+    SetupStep.MARK_SLOTS -> MethodRoutes.CLEANUP
+    SetupStep.WRITE_WHY -> MethodRoutes.VALUES
+    SetupStep.PLAN_WEEK -> MethodRoutes.WEEK
+    SetupStep.FIRST_LOG -> MethodRoutes.LOG
 }
 
 /** «Proteger la próxima hora»: abre un bloque puntual en el momento. */

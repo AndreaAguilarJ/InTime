@@ -172,7 +172,17 @@ class MainActivity : AppCompatActivity() {
                     smartBlockingManager.requiresMonitoringNow()
                 }.getOrDefault(false)
 
-                if (!hasLimits && !smartBlockingNeedsIt) return@launch
+                // Tu método también se aplica dentro del monitor: una semana
+                // con bloques protegidos o la pausa de 10 minutos no hacían
+                // nada si el usuario no tenía además algún límite de app.
+                val methodNeedsIt = runCatching {
+                    com.momentummm.app.data.method.MethodEnforcementRules.needsMonitoring(
+                        com.momentummm.app.data.method.MethodStore.get(this@MainActivity).current(),
+                        System.currentTimeMillis()
+                    )
+                }.getOrDefault(false)
+
+                if (!hasLimits && !smartBlockingNeedsIt && !methodNeedsIt) return@launch
 
                 withContext(Dispatchers.Main) {
                     AppMonitoringService.startService(this@MainActivity)

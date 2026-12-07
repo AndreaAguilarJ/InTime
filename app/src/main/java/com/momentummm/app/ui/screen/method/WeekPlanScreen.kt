@@ -74,11 +74,13 @@ fun WeekPlanScreen(
     val slotCount = state.appRoles.count { it.value == AppRole.SLOT_MACHINE }
     val templateLabels = templateLabels()
     val shareText = weekShareText(state.blocks)
+    val notificationGate = rememberNotificationGate()
 
     if (creating || editing != null) {
         BlockEditorDialog(
             initial = editing,
             defaultDay = day,
+            existing = state.blocks,
             onDismiss = { creating = false; editing = null },
             onSave = { block ->
                 viewModel.update { s -> s.copy(blocks = s.blocks.filterNot { it.id == block.id } + block) }
@@ -162,7 +164,11 @@ fun WeekPlanScreen(
         if (state.blocks.isEmpty()) {
             item {
                 MomentumButton(
-                    onClick = { viewModel.update { s -> s.copy(blocks = starterWeek(templateLabels)) } },
+                    // Solo si la semana guardada sigue vacía: un toque mientras
+                    // la memoria aún carga no puede reemplazar bloques reales.
+                    onClick = {
+                        viewModel.update { s -> if (s.blocks.isEmpty()) s.copy(blocks = starterWeek(templateLabels)) else s }
+                    },
                     icon = Icons.Filled.AutoFixHigh,
                     size = ButtonSize.Large,
                     modifier = Modifier.fillMaxWidth()
@@ -205,7 +211,10 @@ fun WeekPlanScreen(
                     title = stringResource(R.string.method_week_notify),
                     subtitle = stringResource(R.string.method_week_notify_sub),
                     checked = state.reminders.blockStartEnabled,
-                    onCheckedChange = { on -> viewModel.update { it.copy(reminders = it.reminders.copy(blockStartEnabled = on)) } }
+                    onCheckedChange = { on ->
+                        val save = { viewModel.update { it.copy(reminders = it.reminders.copy(blockStartEnabled = on)) } }
+                        if (on) notificationGate(save) else save()
+                    }
                 )
             }
         }
@@ -258,6 +267,7 @@ private fun weekShareText(blocks: List<TractionBlock>): String {
 private fun BlockEditorDialog(
     initial: TractionBlock?,
     defaultDay: Int,
+    existing: List<TractionBlock>,
     onDismiss: () -> Unit,
     onSave: (TractionBlock) -> Unit,
     onDelete: (() -> Unit)?,
@@ -270,6 +280,16 @@ private fun BlockEditorDialog(
     var end by rememberSaveable { mutableIntStateOf(initial?.endMinute ?: 10 * 60) }
     var protect by remember { mutableStateOf(initial?.protect ?: mode.protectsByDefault) }
     val error = TractionPlan.validate(label, days, start, end)
+    val blockId = remember { initial?.id ?: MethodStore.newId() }
+    // Un bloque que se cruza con otro no está mal (el protegido manda), pero
+    // el usuario debe saberlo antes de guardar.
+    val clashes = remember(days, start, end, existing) {
+        if (days.isEmpty() || start == end) emptyList()
+        else TractionPlan.overlaps(
+            TractionBlock(blockId, label, domain, mode, days, start, end, protect),
+            existing
+        )
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -316,6 +336,13 @@ private fun BlockEditorDialog(
                         color = MaterialTheme.momentum.textSecondary
                     )
                 }
+                if (clashes.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.method_week_overlap, clashes.joinToString { "«${it.label}»" }),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.momentum.warning
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.method_week_protect), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -340,7 +367,7 @@ private fun BlockEditorDialog(
                 onClick = {
                     onSave(
                         TractionBlock(
-                            id = initial?.id ?: MethodStore.newId(),
+                            id = blockId,
                             label = label.trim(),
                             domain = domain,
                             mode = mode,

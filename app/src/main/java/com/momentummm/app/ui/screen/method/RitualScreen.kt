@@ -54,6 +54,7 @@ import java.time.LocalDate
 @Composable
 fun RitualScreen(onBack: () -> Unit, onOpenPacts: () -> Unit, viewModel: MethodViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val notificationGate = rememberNotificationGate()
     val defaults = stringArrayResource(R.array.method_mantra_defaults).toList()
     val mantras = state.mantras.ifEmpty { defaults }
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -210,7 +211,10 @@ fun RitualScreen(onBack: () -> Unit, onOpenPacts: () -> Unit, viewModel: MethodV
                     title = stringResource(R.string.method_ritual_reminder),
                     subtitle = stringResource(R.string.method_ritual_reminder_sub, MinuteFormat.hhmm(r.ritualMinute)),
                     checked = r.ritualEnabled,
-                    onCheckedChange = { on -> viewModel.update { it.copy(reminders = it.reminders.copy(ritualEnabled = on)) } }
+                    onCheckedChange = { on ->
+                        val save = { viewModel.update { it.copy(reminders = it.reminders.copy(ritualEnabled = on)) } }
+                        if (on) notificationGate(save) else save()
+                    }
                 )
                 if (r.ritualEnabled) {
                     Column(modifier = Modifier.padding(horizontal = MomentumDesign.Spacing.medium)) {

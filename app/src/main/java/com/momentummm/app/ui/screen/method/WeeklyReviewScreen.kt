@@ -50,6 +50,7 @@ fun WeeklyReviewScreen(
     viewModel: MethodViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val notificationGate = rememberNotificationGate()
     var lastWeek by rememberSaveable { mutableStateOf(LocalDate.now().dayOfWeek.value <= 2) }
     val weekStart = remember(lastWeek) {
         WeeklyReview.weekStartOf(LocalDate.now()).let { if (lastWeek) it.minusWeeks(1) else it }
@@ -118,6 +119,19 @@ fun WeeklyReviewScreen(
                     summary.attemptsByBlock.firstOrNull()?.let { (label, n) ->
                         Text(
                             pluralStringResource(R.plurals.method_review_attempts_block, n, n, label),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    if (summary.resisted > 0) {
+                        Text(
+                            pluralStringResource(R.plurals.method_review_resisted, summary.resisted, summary.resisted),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.momentum.success
+                        )
+                    }
+                    summary.topApps.firstOrNull()?.let { (app, count) ->
+                        Text(
+                            stringResource(R.string.method_review_top_app, app, count),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -216,7 +230,10 @@ fun WeeklyReviewScreen(
                         MinuteFormat.hhmm(r.weeklyReviewMinute)
                     ),
                     checked = r.weeklyReviewEnabled,
-                    onCheckedChange = { on -> viewModel.update { it.copy(reminders = it.reminders.copy(weeklyReviewEnabled = on)) } }
+                    onCheckedChange = { on ->
+                        val save = { viewModel.update { it.copy(reminders = it.reminders.copy(weeklyReviewEnabled = on)) } }
+                        if (on) notificationGate(save) else save()
+                    }
                 )
                 if (r.weeklyReviewEnabled) {
                     Column(modifier = Modifier.padding(horizontal = MomentumDesign.Spacing.medium, vertical = MomentumDesign.Spacing.small)) {

@@ -77,7 +77,6 @@
 
     <!-- Bloqueo -->
     <string name="method_block_reason">Tu plan: «%1$s» hasta las %2$s</string>
-    <string name="method_entry_skipped">No la abrí</string>
     <string name="method_overlay_why_label">Lo que te importa</string>
     <string name="method_overlay_why_fallback">Este rato era para otra cosa. Escribe tu porqué en Tu método y aparecerá aquí.</string>
     <string name="method_overlay_feeling_question">¿Qué sentías justo antes de abrirla?</string>
@@ -104,8 +103,6 @@
     <string name="method_notif_ritual_text">Lee quién has decidido ser antes de tocar nada más.</string>
     <string name="method_notif_bedroom_title">Hora de dejar el teléfono fuera</string>
     <string name="method_notif_bedroom_text">Déjalo cargando fuera del dormitorio. Mañana seguirá ahí.</string>
-    <string name="method_notif_pause_title">Terminó tu pausa</string>
-    <string name="method_notif_pause_text">Si todavía quieres abrir %1$s, ya puedes. Si se te pasó, mejor aún.</string>
     <string name="method_notif_pact_title">Venció el plazo de tu pacto</string>
     <string name="method_notif_pact_text">¿Cumpliste «%1$s»? Cuéntaselo a Momentum y a quien lo acordaste.</string>
     <string name="method_notif_block_title">Empieza «%1$s»</string>
@@ -433,7 +430,7 @@
     <string name="method_sign_default">Estoy concentrado</string>
     <string name="method_sign_show">Mostrar el cartel</string>
     <string name="method_sign_back_at">Vuelvo a las %1$s</string>
-    <string name="method_sign_close">Quitar el cartel</string>
+    <string name="method_sign_close">Terminar ahora</string>
     <string name="method_sign_block_label">Concentración</string>
     <string name="method_sign_share">Avisar de que no estoy disponible</string>
     <string name="method_sign_share_text">Estoy en un rato de concentración. Te respondo a las %1$s.</string>
@@ -661,6 +658,43 @@
         <item>Fuera teléfonos del dormitorio y una hora fija para apagar la red. El tiempo recuperado es para vosotros.</item>
         <item>En el trabajo, si no se puede hablar de la disponibilidad permanente, el problema es de cultura, no de técnica. Empezad por algo pequeño, como una noche libre a la semana.</item>
     </string-array>
+
+    <!-- Mejoras: bloqueo del plan, permisos, primeros pasos y resultados -->
+    <string name="method_block_plan_title">Este rato es para «%1$s»</string>
+    <string name="method_block_plan_until">La tendrás de nuevo a las %1$s</string>
+    <string name="method_perm_title">Falta un permiso para que tu método bloquee</string>
+    <string name="method_perm_usage">«Acceso al uso»: sin él Momentum no sabe qué app tienes abierta.</string>
+    <string name="method_perm_overlay">«Mostrar sobre otras apps»: sin él no puede aparecer la pausa ni la pantalla de bloqueo.</string>
+    <string name="method_perm_open">Abrir permisos</string>
+    <string name="method_setup_title">Primeros pasos · %1$d de %2$d</string>
+    <string name="method_setup_slots">Marca tus apps tragaperras</string>
+    <string name="method_setup_slots_body">Son las que abres sin pensar. Momentum solo bloquea estas, y solo cuando tú lo planeas.</string>
+    <string name="method_setup_why">Escribe tu porqué</string>
+    <string name="method_setup_why_body">A quién o a qué quieres dar más atención. Lo verás cada vez que Momentum tape una app.</string>
+    <string name="method_setup_week">Planea tu semana</string>
+    <string name="method_setup_week_body">Reserva bloques para lo que importa. Los protegidos tapan tus tragaperras mientras duran.</string>
+    <string name="method_setup_log">Anota tu primera distracción</string>
+    <string name="method_setup_log_body">La próxima vez que te descubras distraído, apunta qué sentías justo antes.</string>
+    <string name="method_setup_go">Hacerlo ahora</string>
+    <plurals name="method_tool_notifications_new">
+        <item quantity="one">%d app nueva sin revisar</item>
+        <item quantity="other">%d apps nuevas sin revisar</item>
+    </plurals>
+    <string name="method_notif_permission_denied">Sin permiso de notificaciones este aviso no te llegará. Puedes darlo en los ajustes del teléfono.</string>
+    <string name="method_week_overlap">Se cruza con %1$s. Si coinciden, manda el bloque protegido.</string>
+    <string name="method_life_already">«%1$s» ya estaba en tu semana.</string>
+    <string name="method_cleanup_search">Buscar app</string>
+    <string name="method_filter_unclassified">Sin clasificar (%1$d)</string>
+    <string name="method_filter_slots">Tragaperras (%1$d)</string>
+    <string name="method_filter_all">Todas (%1$d)</string>
+    <string name="method_cleanup_filter_empty">Ninguna app en esta lista.</string>
+    <string name="method_log_resisted">No la abriste</string>
+    <string name="method_log_gave_in">La abriste tras la pausa</string>
+    <plurals name="method_review_resisted">
+        <item quantity="one">%d vez decidiste no abrirla</item>
+        <item quantity="other">%d veces decidiste no abrirla</item>
+    </plurals>
+    <string name="method_review_top_app">Lo que más te desvió: %1$s (%2$d)</string>
 
     <string-array name="method_jar_seed">
         <item>Ir a un parque que no conozcáis</item>

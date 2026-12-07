@@ -37,6 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -353,6 +355,70 @@ fun MethodTimeStepper(label: String, minuteOfDay: Int, onChange: (Int) -> Unit) 
         onMinus = { onChange((minuteOfDay - 15 + 1440) % 1440) },
         onPlus = { onChange((minuteOfDay + 15) % 1440) }
     )
+}
+
+/**
+ * Cuenta que sube cada vez que la pantalla vuelve a primer plano. Sirve de
+ * clave para releer permisos: al volver de Ajustes tras conceder uno, la
+ * pantalla lo nota sin esperar a que pase nada más.
+ */
+@Composable
+fun rememberResumeTick(): Int {
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tick++
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    return tick
+}
+
+/** Hora actual que se refresca cada [periodMs]; para textos que dependen de la hora. */
+@Composable
+fun rememberNow(periodMs: Long = 30_000L): Long {
+    var now by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(periodMs) {
+        while (true) {
+            kotlinx.coroutines.delay(periodMs)
+            now = System.currentTimeMillis()
+        }
+    }
+    return now
+}
+
+/**
+ * Antes de encender un aviso, pide el permiso de notificaciones si falta
+ * (Android 13+). Sin él el aviso se programaba y nunca se veía. La acción se
+ * aplica igual aunque el usuario lo niegue, para no perder su elección, y se
+ * le dice que no le llegará.
+ */
+@Composable
+fun rememberNotificationGate(): (() -> Unit) -> Unit {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val deniedText = stringResource(R.string.method_notif_permission_denied)
+    var pending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null) }
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        pending?.invoke()
+        pending = null
+        if (!granted) android.widget.Toast.makeText(context, deniedText, android.widget.Toast.LENGTH_LONG).show()
+    }
+    return { action ->
+        val needsAsk = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needsAsk) {
+            pending = action
+            launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            action()
+        }
+    }
 }
 
 /** Cifra destacada con su etiqueta, para resúmenes. */

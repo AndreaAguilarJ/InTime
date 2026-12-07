@@ -44,7 +44,9 @@ fun MethodTodayCard(onOpen: (String) -> Unit) {
     val context = LocalContext.current
     val store = remember { MethodStore.get(context) }
     val state by store.state.collectAsStateWithLifecycle()
-    val now = System.currentTimeMillis()
+    // Antes la hora se leía una vez al componer: con Hoy abierta, la tarjeta
+    // seguía diciendo «Después: Trabajo profundo» con el bloque ya en marcha.
+    val now = rememberNow()
     val active = TractionPlan.activeBlock(state.blocks, state.adHoc, now)
     val next = if (active == null) TractionPlan.nextBlockStart(state.blocks, now) else null
     val due = PactRules.due(state.pacts, now)

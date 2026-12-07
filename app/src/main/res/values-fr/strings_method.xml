@@ -64,7 +64,6 @@
     <string name="method_tactic_rest">Me reposer vraiment</string>
 
     <string name="method_block_reason">Ton plan : « %1$s » jusqu\'à %2$s</string>
-    <string name="method_entry_skipped">Je ne l\'ai pas ouverte</string>
     <string name="method_overlay_why_label">Ce qui compte pour toi</string>
     <string name="method_overlay_why_fallback">Ce moment était prévu pour autre chose. Écris ta raison dans Ta méthode et elle apparaîtra ici.</string>
     <string name="method_overlay_feeling_question">Que ressentais-tu juste avant de l\'ouvrir ?</string>
@@ -89,8 +88,6 @@
     <string name="method_notif_ritual_text">Relis qui tu as décidé d\'être avant de toucher à quoi que ce soit.</string>
     <string name="method_notif_bedroom_title">C\'est l\'heure de laisser le téléphone dehors</string>
     <string name="method_notif_bedroom_text">Mets-le à charger hors de la chambre. Il sera encore là demain.</string>
-    <string name="method_notif_pause_title">Ta pause est terminée</string>
-    <string name="method_notif_pause_text">Si tu veux encore ouvrir %1$s, tu peux maintenant. Si l\'envie est passée, tant mieux.</string>
     <string name="method_notif_pact_title">L\'échéance de ton pacte est passée</string>
     <string name="method_notif_pact_text">As-tu tenu « %1$s » ? Dis-le à Momentum et à la personne avec qui tu l\'as conclu.</string>
     <string name="method_notif_block_title">« %1$s » commence</string>
@@ -417,7 +414,7 @@
     <string name="method_sign_default">Je suis concentré</string>
     <string name="method_sign_show">Afficher le panneau</string>
     <string name="method_sign_back_at">De retour à %1$s</string>
-    <string name="method_sign_close">Retirer le panneau</string>
+    <string name="method_sign_close">Terminer maintenant</string>
     <string name="method_sign_block_label">Concentration</string>
     <string name="method_sign_share">Prévenir que je ne suis pas disponible</string>
     <string name="method_sign_share_text">Je suis en pleine concentration. Je réponds à %1$s.</string>
@@ -641,6 +638,44 @@
         <item>Les téléphones hors de la chambre et une heure fixe pour couper internet. Le temps gagné est pour vous.</item>
         <item>Au travail, si on ne peut pas parler de la disponibilité permanente, le problème est culturel, pas technique. Commencez petit, par exemple avec une soirée libre par semaine.</item>
     </string-array>
+
+    <string name="method_block_plan_title">Ce moment est pour « %1$s »</string>
+    <string name="method_block_plan_until">Tu la retrouves à %1$s</string>
+    <string name="method_perm_title">Il manque une autorisation pour que ta méthode bloque</string>
+    <string name="method_perm_usage">« Accès aux données d\'utilisation » : sans lui, Momentum ne sait pas quelle appli est ouverte.</string>
+    <string name="method_perm_overlay">« Superposition sur d\'autres applis » : sans elle, la pause et l\'écran de blocage ne peuvent pas s\'afficher.</string>
+    <string name="method_perm_open">Ouvrir les autorisations</string>
+    <string name="method_setup_title">Premiers pas · %1$d sur %2$d</string>
+    <string name="method_setup_slots">Marque tes applis machines à sous</string>
+    <string name="method_setup_slots_body">Ce sont celles que tu ouvres sans réfléchir. Momentum ne bloque qu\'elles, et seulement quand tu l\'as prévu.</string>
+    <string name="method_setup_why">Écris ta raison</string>
+    <string name="method_setup_why_body">À qui ou à quoi tu veux accorder plus d\'attention. Tu la verras chaque fois que Momentum masquera une appli.</string>
+    <string name="method_setup_week">Planifie ta semaine</string>
+    <string name="method_setup_week_body">Réserve des créneaux pour l\'essentiel. Les créneaux protégés masquent tes machines à sous pendant leur durée.</string>
+    <string name="method_setup_log">Note ta première distraction</string>
+    <string name="method_setup_log_body">La prochaine fois que tu te surprends distrait, note ce que tu ressentais juste avant.</string>
+    <string name="method_setup_go">Le faire maintenant</string>
+    <plurals name="method_tool_notifications_new">
+        <item quantity="one">%d nouvelle appli à revoir</item>
+        <item quantity="many">%d nouvelles applis à revoir</item>
+        <item quantity="other">%d nouvelles applis à revoir</item>
+    </plurals>
+    <string name="method_notif_permission_denied">Sans l\'autorisation des notifications, ce rappel ne t\'arrivera pas. Tu peux l\'activer dans les réglages du téléphone.</string>
+    <string name="method_week_overlap">Il chevauche %1$s. Quand ils coïncident, le créneau protégé l\'emporte.</string>
+    <string name="method_life_already">« %1$s » était déjà dans ta semaine.</string>
+    <string name="method_cleanup_search">Chercher une appli</string>
+    <string name="method_filter_unclassified">Non classées (%1$d)</string>
+    <string name="method_filter_slots">Machines à sous (%1$d)</string>
+    <string name="method_filter_all">Toutes (%1$d)</string>
+    <string name="method_cleanup_filter_empty">Aucune appli dans cette liste.</string>
+    <string name="method_log_resisted">Tu ne l\'as pas ouverte</string>
+    <string name="method_log_gave_in">Ouverte après la pause</string>
+    <plurals name="method_review_resisted">
+        <item quantity="one">%d fois tu as décidé de ne pas l\'ouvrir</item>
+        <item quantity="many">%d fois tu as décidé de ne pas l\'ouvrir</item>
+        <item quantity="other">%d fois tu as décidé de ne pas l\'ouvrir</item>
+    </plurals>
+    <string name="method_review_top_app">Ce qui t\'a le plus détourné : %1$s (%2$d)</string>
 
     <string-array name="method_jar_seed">
         <item>Aller dans un parc que vous ne connaissez pas</item>

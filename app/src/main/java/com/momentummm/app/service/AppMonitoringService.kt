@@ -775,42 +775,13 @@ class AppMonitoringService : Service() {
      * bloques, si el usuario activó la pausa, le pide esperar diez minutos.
      */
     private fun applyMethod(currentApp: String): Boolean {
-        val store = com.momentummm.app.data.method.MethodStore.get(this)
-        val state = store.state.value
-        if (state.appRoles[currentApp] != com.momentummm.app.data.method.AppRole.SLOT_MACHINE) return false
-
-        val now = System.currentTimeMillis()
-        val decision = com.momentummm.app.data.method.MethodEnforcementRules.decide(
-            state = state,
+        val covered = com.momentummm.app.data.method.MethodGate.apply(
+            context = this,
             packageName = currentApp,
-            now = now,
-            canShowPause = Settings.canDrawOverlays(this),
+            appName = getAppName(currentApp),
         )
-        return when (decision) {
-            com.momentummm.app.data.method.MethodDecision.Allow -> false
-            is com.momentummm.app.data.method.MethodDecision.BlockForPlan -> {
-                serviceScope.launch(Dispatchers.IO) {
-                    runCatching { store.recordAttempt(currentApp, decision.block.label, now) }
-                }
-                stopFloatingTimerIfActive()
-                serviceScope.launch {
-                    blockApp(
-                        currentApp,
-                        getString(
-                            R.string.method_block_reason,
-                            decision.block.label,
-                            com.momentummm.app.data.method.MinuteFormat.hhmm(decision.block.endsAt)
-                        )
-                    )
-                }
-                true
-            }
-            is com.momentummm.app.data.method.MethodDecision.Pause -> {
-                stopFloatingTimerIfActive()
-                BlockEnforcer.enforcePause(this, currentApp, getAppName(currentApp), decision.phase)
-                true
-            }
-        }
+        if (covered) stopFloatingTimerIfActive()
+        return covered
     }
 
     /**

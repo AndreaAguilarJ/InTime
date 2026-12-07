@@ -262,6 +262,16 @@ class MomentumApplication : Application(), Configuration.Provider {
                 
                 // Initialize motivational messages system and schedule notifications
                 initializeMotivationalMessagesSystem()
+
+                // Avisos de Tu método. Antes solo se programaban al cambiar algo
+                // en sus pantallas, así que tras una actualización o con la
+                // configuración por defecto nunca llegaba ninguno.
+                runCatching {
+                    val methodStore = com.momentummm.app.data.method.MethodStore.get(this@MomentumApplication)
+                    com.momentummm.app.data.method.MethodReminders.rescheduleAll(
+                        this@MomentumApplication, methodStore.current()
+                    )
+                }.onFailure { android.util.Log.w("MomentumApplication", "Avisos del método sin programar", it) }
             } catch (e: Exception) {
                 android.util.Log.e("MomentumApplication", "Error in background init", e)
             }

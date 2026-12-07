@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,11 +61,24 @@ fun FocusSignScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewModel()
 
     val until = showingUntil
     if (until != null) {
+        // El cartel se retira solo a la hora que anuncia. Antes seguía en
+        // pantalla diciendo «Vuelvo a las 10:45» a las 11:30.
+        LaunchedEffect(until) {
+            val left = until - System.currentTimeMillis()
+            if (left > 0) kotlinx.coroutines.delay(left)
+            showingUntil = null
+        }
         SignFullScreen(
             message = message.ifBlank { stringResource(R.string.method_sign_default) },
             identity = state.identity,
             until = until,
-            onClose = { showingUntil = null }
+            onClose = {
+                // Quitarlo antes de tiempo termina también la protección de ese
+                // rato. Antes el cartel desaparecía pero las tragaperras seguían
+                // bloqueadas sin que nada en pantalla lo explicara.
+                viewModel.update { s -> if (s.adHoc?.endAt == until) s.copy(adHoc = null) else s }
+                showingUntil = null
+            }
         )
         return
     }

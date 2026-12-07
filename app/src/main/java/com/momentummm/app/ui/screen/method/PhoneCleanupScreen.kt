@@ -65,6 +65,8 @@ fun PhoneCleanupScreen(
     val unused by viewModel.unused.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var openStep by rememberSaveable { mutableStateOf(CleanupStep.REMOVE) }
+    var appQuery by rememberSaveable { mutableStateOf("") }
+    var appFilter by rememberSaveable { mutableStateOf(AppFilter.UNCLASSIFIED) }
 
     LaunchedEffect(Unit) { viewModel.loadUnused() }
 
@@ -191,9 +193,41 @@ fun PhoneCleanupScreen(
                         ) { Text(stringResource(R.string.method_cleanup_arrange_minimal)) }
                     }
                 }
+                val unclassified = apps.filter { it.packageName !in state.appRoles }
+                val slotApps = apps.filter { state.appRoles[it.packageName] == AppRole.SLOT_MACHINE }
+                item {
+                    MethodTextField(
+                        value = appQuery,
+                        onValueChange = { appQuery = it.take(40) },
+                        label = stringResource(R.string.method_cleanup_search),
+                        singleLine = true
+                    )
+                }
+                item {
+                    MethodChips(
+                        options = AppFilter.entries,
+                        isSelected = { it == appFilter },
+                        label = {
+                            when (it) {
+                                AppFilter.UNCLASSIFIED -> stringResource(R.string.method_filter_unclassified, unclassified.size)
+                                AppFilter.SLOTS -> stringResource(R.string.method_filter_slots, slotApps.size)
+                                AppFilter.ALL -> stringResource(R.string.method_filter_all, apps.size)
+                            }
+                        },
+                        onToggle = { appFilter = it }
+                    )
+                }
+                val shown = when (appFilter) {
+                    AppFilter.UNCLASSIFIED -> unclassified
+                    AppFilter.SLOTS -> slotApps
+                    AppFilter.ALL -> apps
+                }.filter { appQuery.isBlank() || it.label.contains(appQuery.trim(), ignoreCase = true) }
+                if (shown.isEmpty() && apps.isNotEmpty()) {
+                    item { MethodNote(stringResource(R.string.method_cleanup_filter_empty)) }
+                }
                 item {
                     MethodGroup {
-                        apps.forEachIndexed { i, app ->
+                        shown.forEachIndexed { i, app ->
                             if (i > 0) MethodDivider()
                             Column(
                                 modifier = Modifier.padding(horizontal = MomentumDesign.Spacing.medium, vertical = MomentumDesign.Spacing.compact),
@@ -258,6 +292,9 @@ fun PhoneCleanupScreen(
     }
 }
 
+/** Qué apps se ven al ordenar. Empieza por las que faltan por clasificar. */
+private enum class AppFilter { UNCLASSIFIED, SLOTS, ALL }
+
 private fun stepTitle(step: CleanupStep): Int = when (step) {
     CleanupStep.REMOVE -> R.string.method_cleanup_remove_chip
     CleanupStep.REPLACE -> R.string.method_cleanup_replace_chip
@@ -277,8 +314,13 @@ fun NotificationAuditScreen(onBack: () -> Unit, viewModel: MethodViewModel = vie
     val context = LocalContext.current
     LaunchedEffect(Unit) { viewModel.loadApps() }
 
-    val newSinceAudit = apps.filter { state.lastAuditAt > 0 && it.installedAt > state.lastAuditAt }
-    val pending = apps.filter { it.packageName !in state.auditedApps }
+    // «Nuevas» = instaladas después de la primera revisión y aún sin revisar.
+    // Antes se comparaba con la última decisión, así que revisar cualquier app
+    // vaciaba la lista aunque las nuevas siguieran pendientes.
+    val newSinceAudit = apps.filter {
+        state.auditStartedAt > 0 && it.installedAt > state.auditStartedAt && it.packageName !in state.auditedApps
+    }
+    val pending = apps.filter { it.packageName !in state.auditedApps && it !in newSinceAudit }
 
     fun openNotificationSettings(packageName: String) {
         runCatching {
@@ -298,7 +340,12 @@ fun NotificationAuditScreen(onBack: () -> Unit, viewModel: MethodViewModel = vie
     }
 
     fun decide(packageName: String, serves: Boolean) = viewModel.update { s ->
-        s.copy(auditedApps = s.auditedApps + (packageName to serves), lastAuditAt = System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        s.copy(
+            auditedApps = s.auditedApps + (packageName to serves),
+            lastAuditAt = now,
+            auditStartedAt = if (s.auditStartedAt == 0L) now else s.auditStartedAt,
+        )
     }
 
     MethodScaffold(title = stringResource(R.string.method_notif_title), onBack = onBack) {

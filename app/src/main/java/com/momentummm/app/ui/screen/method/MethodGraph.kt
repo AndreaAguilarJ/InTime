@@ -14,7 +14,13 @@ import androidx.navigation.compose.composable
  */
 fun NavGraphBuilder.methodGraph(navController: NavController) {
     val back: () -> Unit = { navController.popBackStack() }
-    val go: (String) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
+    // Si la pantalla ya está en la pila (Revisión → Semana → Revisión), se
+    // vuelve a ella en vez de apilar otra copia: «atrás» no debe dar vueltas.
+    val go: (String) -> Unit = { route ->
+        if (!navController.popBackStack(route, inclusive = false)) {
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
 
     composable(MethodRoutes.HUB) { MethodHubScreen(onBack = back, onNavigate = go) }
     composable(MethodRoutes.LOG) { DistractionLogScreen(onBack = back) }

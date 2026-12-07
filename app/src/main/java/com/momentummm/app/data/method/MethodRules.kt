@@ -147,6 +147,42 @@ object TractionPlan {
         return best
     }
 
+    private const val MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY
+
+    /** Tramos [inicio, fin) del bloque en minutos de la semana (lunes 00:00 = 0). */
+    private fun weekSegments(block: TractionBlock): List<IntRange> {
+        val length = durationMinutes(block)
+        return block.days.filter { it in 1..7 }.flatMap { day ->
+            val start = (day - 1) * MINUTES_PER_DAY + block.startMinute.coerceIn(0, MINUTES_PER_DAY - 1)
+            val end = start + length
+            // El bloque del domingo que cruza la medianoche sigue el lunes.
+            if (end <= MINUTES_PER_WEEK) listOf(start until end)
+            else listOf(start until MINUTES_PER_WEEK, 0 until end - MINUTES_PER_WEEK)
+        }
+    }
+
+    /**
+     * Bloques de [others] que se cruzan con [candidate] algún día. El bloque que
+     * se está editando se excluye por su id.
+     */
+    fun overlaps(candidate: TractionBlock, others: List<TractionBlock>): List<TractionBlock> {
+        val mine = weekSegments(candidate)
+        return others.filter { other ->
+            other.id != candidate.id && weekSegments(other).any { theirs ->
+                mine.any { it.first < theirs.last + 1 && theirs.first < it.last + 1 }
+            }
+        }
+    }
+
+    /** true si ya hay un bloque igual (mismo nombre, horas y al menos esos días). */
+    fun containsEquivalent(blocks: List<TractionBlock>, candidate: TractionBlock): Boolean =
+        blocks.any {
+            it.label.equals(candidate.label, ignoreCase = true) &&
+                it.startMinute == candidate.startMinute &&
+                it.endMinute == candidate.endMinute &&
+                it.days.containsAll(candidate.days)
+        }
+
     /** Valida un bloque antes de guardarlo. */
     fun validate(label: String, days: Set<Int>, startMinute: Int, endMinute: Int): BlockError? = when {
         label.isBlank() -> BlockError.EMPTY_LABEL
@@ -204,6 +240,17 @@ sealed interface MethodDecision {
 object MethodEnforcementRules {
 
     /**
+     * true si el método necesita el servicio de monitoreo. Antes el servicio
+     * solo arrancaba con límites de app o con Bloqueo inteligente, así que
+     * quien usaba solo su semana planeada o la pausa no veía ningún bloqueo.
+     */
+    fun needsMonitoring(state: MethodState, now: Long): Boolean {
+        if (state.appRoles.none { it.value == AppRole.SLOT_MACHINE }) return false
+        val adHocActive = state.adHoc?.let { now < it.endAt } == true
+        return state.pauseFirstEnabled || adHocActive || state.blocks.any { it.protect }
+    }
+
+    /**
      * @param canShowPause la pausa necesita el permiso de superposición: sin él
      *   no habría forma de enseñar la cuenta atrás y la app quedaría bloqueada
      *   sin explicación, así que se deja pasar.
@@ -228,6 +275,54 @@ object MethodEnforcementRules {
         val pause = state.pauses.firstOrNull { it.packageName == packageName }
         return MethodDecision.Pause(PausePolicy.phase(pause, now))
     }
+}
+
+/**
+ * Qué pasó tras la pausa o la pantalla de bloqueo. Se apunta en la anotación
+ * reciente de esa app (la del «¿qué sentías?») para no partir un mismo impulso
+ * en dos filas; si no la hay, se crea una nueva.
+ */
+object MethodOutcomes {
+    /** Una anotación hecha hace más de esto ya pertenece a otro impulso. */
+    const val LINK_WINDOW_MS = 20 * 60_000L
+
+    fun apply(
+        entries: List<DistractionEntry>,
+        packageName: String,
+        outcome: Outcome,
+        now: Long,
+        fallback: DistractionEntry?,
+    ): List<DistractionEntry> {
+        val target = entries.firstOrNull {
+            it.packageName == packageName &&
+                it.outcome == null &&
+                now - it.at in 0..LINK_WINDOW_MS &&
+                (it.source == EntrySource.PAUSE || it.source == EntrySource.BLOCK_SCREEN)
+        }
+        return when {
+            target != null -> entries.map { if (it.id == target.id) it.copy(outcome = outcome) else it }
+            fallback != null -> listOf(fallback.copy(outcome = outcome)) + entries
+            else -> entries
+        }
+    }
+}
+
+/** Primeros pasos del método, en el orden en que conviene darlos. */
+enum class SetupStep { MARK_SLOTS, WRITE_WHY, PLAN_WEEK, FIRST_LOG }
+
+object MethodSetup {
+    fun done(state: MethodState): Set<SetupStep> = buildSet {
+        if (state.appRoles.any { it.value == AppRole.SLOT_MACHINE }) add(SetupStep.MARK_SLOTS)
+        if (state.why.isNotBlank()) add(SetupStep.WRITE_WHY)
+        if (state.blocks.isNotEmpty()) add(SetupStep.PLAN_WEEK)
+        if (state.entries.isNotEmpty()) add(SetupStep.FIRST_LOG)
+    }
+
+    fun next(state: MethodState): SetupStep? = SetupStep.entries.firstOrNull { it !in done(state) }
+
+    /** El método «empezó» en cuanto el usuario hizo algo con él. */
+    fun isStarted(state: MethodState): Boolean =
+        done(state).isNotEmpty() || state.values.isNotEmpty() || state.identity.isNotBlank()
 }
 
 /** Ideas para la próxima vez, según lo que se sentía. */
@@ -269,6 +364,8 @@ data class WeekSummary(
     val readsDone: Int,
     val ritualDays: Int,
     val urgeDrops: Int,
+    /** Veces que se decidió no abrir la app tras la pausa o el bloqueo. */
+    val resisted: Int = 0,
 )
 
 object WeeklyReview {
@@ -281,7 +378,12 @@ object WeeklyReview {
         val to = weekStart.plusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
         fun inWeek(t: Long) = t in from until to
 
-        val entries = state.entries.filter { inWeek(it.at) }
+        val weekEntries = state.entries.filter { inWeek(it.at) }
+        // Los ejercicios del impulso se cuentan aparte (urgeDrops) y las veces
+        // que el usuario decidió no abrir son victorias: ninguna de las dos es
+        // una distracción que sumar ni una app que le «distrajo».
+        val entries = weekEntries.filter { it.source != EntrySource.URGE_EXERCISE }
+        val distractions = entries.filter { it.outcome != Outcome.RESISTED }
         val attempts = state.attempts.filter { inWeek(it.at) }
         val resolved = state.pacts.filter { it.resolvedAt != null && inWeek(it.resolvedAt) }
         val weekDates = (0..6).map { weekStart.plusDays(it.toLong()).toString() }.toSet()
@@ -290,9 +392,9 @@ object WeeklyReview {
             weekStart = weekStart,
             entryCount = entries.size,
             byCause = TriggerCause.entries.associateWith { c -> entries.count { it.cause == c } },
-            topFeelings = entries.mapNotNull { it.feeling }.groupingBy { it }.eachCount()
+            topFeelings = weekEntries.mapNotNull { it.feeling }.groupingBy { it }.eachCount()
                 .entries.sortedByDescending { it.value }.take(3).map { it.key to it.value },
-            topApps = entries.map { it.what }.filter { it.isNotBlank() }.groupingBy { it }.eachCount()
+            topApps = distractions.map { it.what }.filter { it.isNotBlank() }.groupingBy { it }.eachCount()
                 .entries.sortedByDescending { it.value }.take(3).map { it.key to it.value },
             planAttempts = attempts.size,
             attemptsByBlock = attempts.groupingBy { it.blockLabel }.eachCount()
@@ -302,9 +404,10 @@ object WeeklyReview {
             readsSaved = state.reads.count { inWeek(it.savedAt) },
             readsDone = state.reads.count { it.readAt != null && inWeek(it.readAt) },
             ritualDays = state.ritualDays.count { it in weekDates },
-            urgeDrops = entries.count { e ->
+            urgeDrops = weekEntries.count { e ->
                 e.urgeBefore != null && e.urgeAfter != null && e.urgeAfter < e.urgeBefore
             },
+            resisted = entries.count { it.outcome == Outcome.RESISTED },
         )
     }
 
@@ -348,6 +451,13 @@ object PactRules {
     /** Pactos activos cuyo plazo ya venció y esperan respuesta. */
     fun due(pacts: List<PricePact>, now: Long): List<PricePact> =
         pacts.filter { it.status == PactStatus.ACTIVE && it.deadlineAt <= now }
+
+    /**
+     * Próximo plazo por vencer. Se programa UNA alarma para él: antes había una
+     * por pacto con códigos sacados de un hash, y dos pactos podían pisarse.
+     */
+    fun nextDeadline(pacts: List<PricePact>, now: Long): Long? =
+        pacts.filter { it.status == PactStatus.ACTIVE && it.deadlineAt > now }.minOfOrNull { it.deadlineAt }
 }
 
 /** Lo que llega por «Compartir» desde otra app para leer después. */

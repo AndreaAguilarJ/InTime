@@ -298,6 +298,17 @@ class MomentumAccessibilityService : AccessibilityService() {
                         return@withTimeoutOrNull
                     }
 
+                    // Caso 1.5: el método (semana planeada y pausa de 10
+                    // minutos). Aquí el cambio de app llega al instante; el
+                    // monitor solo lo vería hasta dos segundos después.
+                    val coveredByMethod = com.momentummm.app.data.method.MethodGate.apply(
+                        context = this@MomentumAccessibilityService,
+                        packageName = packageName,
+                        appName = limit?.appName ?: getAppNameFromPackage(packageName),
+                        accessibility = this@MomentumAccessibilityService,
+                    )
+                    if (coveredByMethod) return@withTimeoutOrNull
+
                     if (limit == null || !limit.isEnabled) return@withTimeoutOrNull
 
                     // Caso 2: bloqueo por franja horaria.

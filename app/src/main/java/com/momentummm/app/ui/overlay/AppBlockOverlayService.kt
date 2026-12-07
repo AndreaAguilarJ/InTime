@@ -70,6 +70,10 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         const val MODE_PAUSE_OFFER = "pause_offer"
         const val MODE_PAUSE_WAITING = "pause_waiting"
         const val MODE_PAUSE_READY = "pause_ready"
+        /** Bloqueo por un bloque de la semana: no es «se acabó el tiempo». */
+        const val MODE_PLAN = "plan"
+        const val EXTRA_PLAN_LABEL = "plan_label"
+        const val EXTRA_PLAN_ENDS_AT = "plan_ends_at"
 
         private const val NOTIFICATION_ID = 1003
         private const val CHANNEL_ID = "app_block_overlay_channel"
@@ -98,6 +102,10 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
 
     /** Modo que el overlay enseña ahora mismo (bloqueo o fase de la pausa). */
     private var currentMode: String = MODE_BLOCK
+
+    /** Bloque de la semana que se está protegiendo, en [MODE_PLAN]. */
+    private var planLabel: String? = null
+    private var planEndsAt: Long = 0L
 
     // Lifecycle management
     private lateinit var lifecycleRegistry: LifecycleRegistry
@@ -176,6 +184,8 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         val reason = intent?.getStringExtra(EXTRA_REASON)
         val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_BLOCK
         val pauseRemaining = intent?.getLongExtra(EXTRA_PAUSE_REMAINING_MS, 0L) ?: 0L
+        planLabel = intent?.getStringExtra(EXTRA_PLAN_LABEL)
+        planEndsAt = intent?.getLongExtra(EXTRA_PLAN_ENDS_AT, 0L) ?: 0L
 
         lifecycleRegistry.currentState = Lifecycle.State.STARTED
 
@@ -253,11 +263,14 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
             setContent {
                 MomentumTheme {
                     val methodState by methodStore.state.collectAsState()
-                    if (mode == MODE_BLOCK) {
+                    if (mode == MODE_BLOCK || mode == MODE_PLAN) {
+                        val plan = if (mode == MODE_PLAN) planLabel else null
                         AppBlockOverlayContent(
                             blockedAppName = blockedAppName,
                             dailyLimit = dailyLimit,
                             reason = reason,
+                            planLabel = plan,
+                            planEndsAt = planEndsAt,
                             why = methodState.why,
                             identity = methodState.identity,
                             onDismiss = { navigateToHomeAndDismiss() },
@@ -274,7 +287,7 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
                             initialRemainingMs = pauseRemainingMs,
                             why = methodState.why,
                             identity = methodState.identity,
-                            onWait = { startPause(blockedAppPackage, blockedAppName) },
+                            onWait = { startPause(blockedAppPackage) },
                             onOpenNow = { openAfterPause(blockedAppPackage) },
                             onSkip = { skipApp(blockedAppPackage, blockedAppName) },
                             onGoHome = { navigateToHomeAndDismiss() },
@@ -401,17 +414,13 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
         }
     }
 
-    /** «Esperar 10 minutos»: empieza la pausa, avisa al terminar y saca al usuario. */
-    private fun startPause(packageName: String, appName: String) {
+    /**
+     * «Esperar 10 minutos»: empieza la pausa y saca al usuario. No se avisa al
+     * terminar: un «ya puedes abrirla» sería la señal que lo devuelve a la app.
+     */
+    private fun startPause(packageName: String) {
         serviceScope.launch {
-            val now = System.currentTimeMillis()
-            runCatching {
-                methodStore.startPause(packageName, now)
-                com.momentummm.app.data.method.MethodReminders.schedulePauseReady(
-                    this@AppBlockOverlayService, packageName, appName,
-                    now + com.momentummm.app.data.method.PausePolicy.WAIT_MS
-                )
-            }
+            runCatching { methodStore.startPause(packageName, System.currentTimeMillis()) }
             withContext(Dispatchers.Main) { navigateToHomeAndDismiss() }
         }
     }
@@ -419,25 +428,37 @@ class AppBlockOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
     /** Pasados los 10 minutos el usuario decide abrir: 15 minutos sin preguntar. */
     private fun openAfterPause(packageName: String) {
         serviceScope.launch {
-            runCatching { methodStore.grantPass(packageName, System.currentTimeMillis()) }
+            val now = System.currentTimeMillis()
+            runCatching {
+                methodStore.grantPass(packageName, now)
+                methodStore.recordOutcome(
+                    packageName, com.momentummm.app.data.method.Outcome.GAVE_IN, now, fallback = null
+                )
+            }
             // El permiso se guarda ANTES de retirar el overlay: si no, el monitor
             // vuelve a ver la pausa a los dos segundos y la tapa otra vez.
             withContext(Dispatchers.Main) { dismissOverlay() }
         }
     }
 
-    /** «No la abro»: se apunta como victoria pequeña y se vuelve al inicio. */
+    /**
+     * «No la abro»: una victoria. Se apunta en la anotación del impulso si el
+     * usuario acaba de decir qué sentía; si no, en una fila nueva.
+     */
     private fun skipApp(packageName: String, appName: String) {
         serviceScope.launch(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
             runCatching {
                 methodStore.clearPause(packageName)
-                methodStore.logEntry(
-                    com.momentummm.app.data.method.DistractionEntry(
+                methodStore.recordOutcome(
+                    packageName = packageName,
+                    outcome = com.momentummm.app.data.method.Outcome.RESISTED,
+                    now = now,
+                    fallback = com.momentummm.app.data.method.DistractionEntry(
                         id = com.momentummm.app.data.method.MethodStore.newId(),
-                        at = System.currentTimeMillis(),
+                        at = now,
                         what = appName,
                         packageName = packageName,
-                        idea = getString(R.string.method_entry_skipped),
                         source = com.momentummm.app.data.method.EntrySource.PAUSE,
                     )
                 )
@@ -515,6 +536,8 @@ private fun AppBlockOverlayContent(
     blockedAppName: String,
     dailyLimit: Int,
     reason: String?,
+    planLabel: String?,
+    planEndsAt: Long,
     why: String,
     identity: String,
     onDismiss: () -> Unit,
@@ -582,9 +605,11 @@ private fun AppBlockOverlayContent(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Título principal
+            // Título principal. Un bloque de la semana no es «se acabó el
+            // tiempo»: es un rato que el usuario reservó para otra cosa.
             Text(
-                text = stringResource(R.string.block_time_up),
+                text = if (planLabel != null) stringResource(R.string.method_block_plan_title, planLabel)
+                else stringResource(R.string.block_time_up),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -597,7 +622,10 @@ private fun AppBlockOverlayContent(
             // (modo nuclear, horario, categoría, ventana de sueño...) se muestra
             // la razón concreta en lugar del texto genérico de límite.
             Text(
-                text = reason ?: stringResource(R.string.block_daily_limit_reason, dailyLimit),
+                text = if (planLabel != null && planEndsAt > 0L) stringResource(
+                    R.string.method_block_plan_until,
+                    com.momentummm.app.data.method.MinuteFormat.hhmm(planEndsAt)
+                ) else reason ?: stringResource(R.string.block_daily_limit_reason, dailyLimit),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center

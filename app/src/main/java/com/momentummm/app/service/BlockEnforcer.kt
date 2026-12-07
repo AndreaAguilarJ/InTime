@@ -83,7 +83,10 @@ object BlockEnforcer {
         dailyLimitMinutes: Int,
         reason: String? = null,
         accessibility: AccessibilityService? = null,
-        force: Boolean = false
+        force: Boolean = false,
+        /** Bloque de la semana que protege este rato, si el bloqueo viene del método. */
+        planLabel: String? = null,
+        planEndsAt: Long = 0L,
     ): Boolean {
         if (packageName.isEmpty()) return false
 
@@ -116,7 +119,7 @@ object BlockEnforcer {
         //    retiraba la pantalla de bloqueo: el usuario veía un destello de
         //    dos segundos y nunca leía por qué se había cerrado su app.
         if (BlockingCapabilities.canDrawOverlays(context)) {
-            val shown = showOverlay(context, packageName, appName, dailyLimitMinutes, reason)
+            val shown = showOverlay(context, packageName, appName, dailyLimitMinutes, reason, planLabel, planEndsAt)
             if (shown) return true
         }
 
@@ -201,7 +204,9 @@ object BlockEnforcer {
         packageName: String,
         appName: String,
         dailyLimitMinutes: Int,
-        reason: String?
+        reason: String?,
+        planLabel: String? = null,
+        planEndsAt: Long = 0L,
     ): Boolean {
         return try {
             val intent = Intent(context, AppBlockOverlayService::class.java).apply {
@@ -209,6 +214,11 @@ object BlockEnforcer {
                 putExtra(AppBlockOverlayService.EXTRA_BLOCKED_APP_NAME, appName)
                 putExtra(AppBlockOverlayService.EXTRA_DAILY_LIMIT, dailyLimitMinutes)
                 putExtra(AppBlockOverlayService.EXTRA_REASON, reason)
+                if (planLabel != null) {
+                    putExtra(AppBlockOverlayService.EXTRA_MODE, AppBlockOverlayService.MODE_PLAN)
+                    putExtra(AppBlockOverlayService.EXTRA_PLAN_LABEL, planLabel)
+                    putExtra(AppBlockOverlayService.EXTRA_PLAN_ENDS_AT, planEndsAt)
+                }
             }
             context.startForegroundService(intent)
             true

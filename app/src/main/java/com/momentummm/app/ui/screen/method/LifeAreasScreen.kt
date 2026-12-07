@@ -43,6 +43,7 @@ import com.momentummm.app.data.method.LifeDomain
 import com.momentummm.app.data.method.MethodStore
 import com.momentummm.app.data.method.MinuteFormat
 import com.momentummm.app.data.method.TractionBlock
+import com.momentummm.app.data.method.TractionPlan
 import com.momentummm.app.ui.system.ButtonSize
 import com.momentummm.app.ui.system.ButtonStyle
 import com.momentummm.app.ui.system.MomentumButton
@@ -61,9 +62,11 @@ fun LifeAreasScreen(
     viewModel: MethodViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val notificationGate = rememberNotificationGate()
     val context = LocalContext.current
     val readiness = stringArrayResource(R.array.method_readiness_items).toList()
     var added by rememberSaveable { mutableStateOf<String?>(null) }
+    var alreadyThere by rememberSaveable { mutableStateOf(false) }
 
     fun share(text: String) {
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
@@ -72,9 +75,22 @@ fun LifeAreasScreen(
         }, null))
     }
 
+    // Antes cada toque añadía otro bloque igual. Ahora se compara con la semana
+    // guardada (dentro de la transformación, que lee el disco) y con la hora del
+    // mismo tipo: «Cena sin teléfonos» y la «Cena en familia» de la semana de
+    // ejemplo son el mismo rato.
     fun addBlock(label: String, domain: LifeDomain, mode: BlockMode, days: Set<Int>, start: Int, end: Int) {
-        viewModel.update { s -> s.copy(blocks = s.blocks + TractionBlock(MethodStore.newId(), label, domain, mode, days, start, end)) }
+        val candidate = TractionBlock(MethodStore.newId(), label, domain, mode, days, start, end)
+        val duplicate = TractionPlan.containsEquivalent(state.blocks, candidate) ||
+            state.blocks.any { it.mode == mode && it.startMinute == start && it.endMinute == end && it.days.containsAll(days) }
+        alreadyThere = duplicate
         added = label
+        if (duplicate) return
+        viewModel.update { s ->
+            val exists = TractionPlan.containsEquivalent(s.blocks, candidate) ||
+                s.blocks.any { it.mode == mode && it.startMinute == start && it.endMinute == end && it.days.containsAll(days) }
+            if (exists) s else s.copy(blocks = s.blocks + candidate)
+        }
     }
 
     val mealLabel = stringResource(R.string.method_life_meal_label)
@@ -87,7 +103,10 @@ fun LifeAreasScreen(
         item { MethodIntro(stringResource(R.string.method_life_intro)) }
 
         added?.let { label ->
-            item { MethodNote(stringResource(R.string.method_life_added, label), accent = MaterialTheme.momentum.success) }
+            item {
+                if (alreadyThere) MethodNote(stringResource(R.string.method_life_already, label))
+                else MethodNote(stringResource(R.string.method_life_added, label), accent = MaterialTheme.momentum.success)
+            }
         }
 
         // ── Familia ─────────────────────────────────────────────────────────
@@ -147,6 +166,7 @@ fun LifeAreasScreen(
                     onClick = {
                         val now = System.currentTimeMillis()
                         viewModel.update { it.copy(adHoc = AdHocBlock(presenceLabel, BlockMode.PEOPLE, now, now + 2 * 3_600_000L)) }
+                        alreadyThere = false
                         added = presenceLabel
                     }
                 )
@@ -163,7 +183,10 @@ fun LifeAreasScreen(
                     title = stringResource(R.string.method_life_bedroom),
                     subtitle = stringResource(R.string.method_life_bedroom_sub, MinuteFormat.hhmm(state.reminders.bedroomMinute)),
                     checked = state.reminders.bedroomEnabled,
-                    onCheckedChange = { on -> viewModel.update { it.copy(reminders = it.reminders.copy(bedroomEnabled = on)) } }
+                    onCheckedChange = { on ->
+                        val save = { viewModel.update { it.copy(reminders = it.reminders.copy(bedroomEnabled = on)) } }
+                        if (on) notificationGate(save) else save()
+                    }
                 )
                 if (state.reminders.bedroomEnabled) {
                     Column(modifier = Modifier.padding(horizontal = MomentumDesign.Spacing.medium)) {

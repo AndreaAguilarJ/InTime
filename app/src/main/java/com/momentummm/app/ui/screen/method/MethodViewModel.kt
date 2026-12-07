@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentummm.app.data.method.AppRole
 import com.momentummm.app.data.method.AppRoleSuggestions
+import com.momentummm.app.data.method.MethodGate
 import com.momentummm.app.data.method.MethodReminders
 import com.momentummm.app.data.method.MethodState
 import com.momentummm.app.data.method.MethodStore
@@ -48,11 +49,19 @@ class MethodViewModel(application: Application) : AndroidViewModel(application) 
     /** null mientras se calcula; vacío si no hay apps sin usar o falta el permiso. */
     val unused: StateFlow<List<InstalledApp>?> = _unused.asStateFlow()
 
+    /**
+     * Guarda en el ámbito del almacén, no en el del ViewModel: si la pantalla
+     * se cierra en el mismo toque («Guardar y terminar»), la escritura sigue.
+     */
     fun update(transform: (MethodState) -> MethodState) {
-        viewModelScope.launch {
-            store.update(transform)
+        val app = getApplication<Application>()
+        store.launchUpdate(transform) { written ->
             // Bloques, pactos y recordatorios cambian a qué hora toca avisar.
-            MethodReminders.rescheduleAll(getApplication(), store.current())
+            MethodReminders.rescheduleAll(app, written)
+            // Marcar la primera tragaperras o crear el primer bloque puede
+            // ser lo que hace falta para que el monitor tenga que correr. Se
+            // llama con la app delante: el usuario acaba de tocar algo.
+            MethodGate.ensureMonitoring(app, written)
         }
     }
 

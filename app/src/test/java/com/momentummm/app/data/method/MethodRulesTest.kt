@@ -310,6 +310,136 @@ class MethodRulesTest {
         assertEquals("x", MethodCodec.decode("""{"why":"x","campoFuturo":1}""")?.why)
     }
 
+    // ── Mejoras: monitor, choques, primeros pasos, resultados ──────────────
+
+    @Test
+    fun `el monitor hace falta solo si hay tragaperras y algo que las proteja`() {
+        val now = at(1, 10)
+        val slots = mapOf("insta" to AppRole.SLOT_MACHINE)
+        // Sin tragaperras no hay nada que bloquear, aunque haya bloques.
+        assertFalse(MethodEnforcementRules.needsMonitoring(MethodState(blocks = listOf(block())), now))
+        // Tragaperras sin bloques, pausa ni rato protegido: tampoco.
+        assertFalse(MethodEnforcementRules.needsMonitoring(MethodState(appRoles = slots), now))
+        // Un bloque libre (ocio) no protege nada.
+        assertFalse(MethodEnforcementRules.needsMonitoring(
+            MethodState(appRoles = slots, blocks = listOf(block(mode = BlockMode.LEISURE))), now))
+        assertTrue(MethodEnforcementRules.needsMonitoring(MethodState(appRoles = slots, blocks = listOf(block())), now))
+        assertTrue(MethodEnforcementRules.needsMonitoring(MethodState(appRoles = slots, pauseFirstEnabled = true), now))
+        val adHoc = AdHocBlock("Ya", BlockMode.FOCUS, now - 1, now + 60_000)
+        assertTrue(MethodEnforcementRules.needsMonitoring(MethodState(appRoles = slots, adHoc = adHoc), now))
+        // Un rato protegido que ya terminó no cuenta.
+        assertFalse(MethodEnforcementRules.needsMonitoring(MethodState(appRoles = slots, adHoc = adHoc), now + 120_000))
+    }
+
+    @Test
+    fun `los choques entre bloques se detectan tambien al cruzar la medianoche`() {
+        val focus = block(label = "Foco", days = setOf(1), start = 9 * 60, end = 11 * 60)
+        val call = block(label = "Llamada", days = setOf(1), start = 10 * 60, end = 10 * 60 + 30)
+        val tuesday = block(label = "Martes", days = setOf(2), start = 10 * 60, end = 11 * 60)
+        val touching = block(label = "Justo después", days = setOf(1), start = 11 * 60, end = 12 * 60)
+        assertEquals(listOf("Llamada"), TractionPlan.overlaps(focus, listOf(focus, call, tuesday, touching)).map { it.label })
+
+        // Dormir el domingo de 23:00 a 7:00 pisa un bloque del lunes a las 6:00.
+        val sleep = block(label = "Dormir", mode = BlockMode.REST, days = setOf(7), start = 23 * 60, end = 7 * 60)
+        val earlyGym = block(label = "Gym", days = setOf(1), start = 6 * 60, end = 7 * 60)
+        val lateGym = block(label = "Gym tarde", days = setOf(1), start = 7 * 60, end = 8 * 60)
+        assertEquals(listOf("Gym"), TractionPlan.overlaps(sleep, listOf(earlyGym, lateGym)).map { it.label })
+    }
+
+    @Test
+    fun `un bloque igual al existente se reconoce para no duplicarlo`() {
+        val dinner = block(label = "Cena", days = setOf(1, 2, 3, 4, 5, 6, 7), start = 20 * 60, end = 21 * 60)
+        assertTrue(TractionPlan.containsEquivalent(listOf(dinner), dinner.copy(id = "otro", label = "cena", days = setOf(5))))
+        assertFalse(TractionPlan.containsEquivalent(listOf(dinner), dinner.copy(id = "otro", startMinute = 19 * 60)))
+    }
+
+    @Test
+    fun `los primeros pasos avanzan en orden y el metodo empieza con el primero`() {
+        val empty = MethodState()
+        assertEquals(SetupStep.MARK_SLOTS, MethodSetup.next(empty))
+        assertFalse(MethodSetup.isStarted(empty))
+        val withSlots = empty.copy(appRoles = mapOf("insta" to AppRole.SLOT_MACHINE))
+        assertEquals(SetupStep.WRITE_WHY, MethodSetup.next(withSlots))
+        assertTrue(MethodSetup.isStarted(withSlots))
+        val all = withSlots.copy(why = "Mi hija", blocks = listOf(block()), entries = listOf(DistractionEntry("1", 0, "x")))
+        assertNull(MethodSetup.next(all))
+        assertEquals(SetupStep.entries.toSet(), MethodSetup.done(all))
+    }
+
+    @Test
+    fun `no abrir la app se apunta en la anotacion reciente y no en una fila nueva`() {
+        val now = at(1, 10)
+        val feeling = DistractionEntry("f", now - 60_000, "Instagram", packageName = "insta",
+            feeling = Feeling.BORED, source = EntrySource.PAUSE)
+        val fallback = DistractionEntry("nuevo", now, "Instagram", packageName = "insta", source = EntrySource.PAUSE)
+
+        val linked = MethodOutcomes.apply(listOf(feeling), "insta", Outcome.RESISTED, now, fallback)
+        assertEquals(1, linked.size)
+        assertEquals(Outcome.RESISTED, linked.single().outcome)
+
+        // Sin anotación reciente de esa app, se crea la fila con el resultado.
+        val old = feeling.copy(at = now - MethodOutcomes.LINK_WINDOW_MS - 1)
+        val created = MethodOutcomes.apply(listOf(old), "insta", Outcome.RESISTED, now, fallback)
+        assertEquals(listOf("nuevo", "f"), created.map { it.id })
+        assertEquals(Outcome.RESISTED, created.first().outcome)
+
+        // Abrir tras la pausa sin anotación previa no inventa ninguna fila.
+        assertEquals(listOf(old), MethodOutcomes.apply(listOf(old), "insta", Outcome.GAVE_IN, now, null))
+
+        // Una anotación manual no se toca: es otra distracción, no este impulso.
+        val manual = feeling.copy(source = EntrySource.MANUAL)
+        assertNull(MethodOutcomes.apply(listOf(manual), "insta", Outcome.GAVE_IN, now, null).single().outcome)
+    }
+
+    @Test
+    fun `las victorias y los ejercicios no cuentan como distracciones`() {
+        val monday = LocalDate.of(2026, 12, 7)
+        val state = MethodState(entries = listOf(
+            DistractionEntry("1", at(1, 9), "Instagram", feeling = Feeling.BORED, outcome = Outcome.RESISTED),
+            DistractionEntry("2", at(1, 10), "Instagram", feeling = Feeling.BORED, outcome = Outcome.RESISTED),
+            DistractionEntry("3", at(1, 11), "TikTok", feeling = Feeling.STRESSED),
+            DistractionEntry("4", at(1, 12), "Ejercicio", feeling = Feeling.STRESSED,
+                source = EntrySource.URGE_EXERCISE, urgeBefore = 8, urgeAfter = 4),
+        ))
+        val s = WeeklyReview.summarize(state, monday, zone)
+        assertEquals(3, s.entryCount)
+        assertEquals(2, s.resisted)
+        assertEquals(1, s.urgeDrops)
+        // Lo que más te desvió es TikTok: Instagram se resistió las dos veces.
+        assertEquals(listOf("TikTok" to 1), s.topApps)
+    }
+
+    @Test
+    fun `una sola alarma para el plazo de pacto mas proximo`() {
+        val pacts = listOf(
+            PricePact("a", "t", "s", "p", 0, 500),
+            PricePact("b", "t", "s", "p", 0, 300),
+            PricePact("c", "t", "s", "p", 0, 100, PactStatus.KEPT),
+            PricePact("d", "t", "s", "p", 0, 50),
+        )
+        assertEquals(300L, PactRules.nextDeadline(pacts, 200))
+        assertNull(PactRules.nextDeadline(pacts, 600))
+    }
+
+    @Test
+    fun `el recorte quita lo caducado sin tocar lo vigente`() {
+        val now = 10_000_000L
+        val state = MethodState(
+            adHoc = AdHocBlock("Fin", BlockMode.FOCUS, now - 100, now - 1),
+            passes = listOf(PausePass("a", now - 1), PausePass("b", now + 1)),
+            pauses = listOf(
+                PauseState("viejo", now - PausePolicy.WAIT_MS - PausePolicy.READY_VALID_MS),
+                PauseState("vigente", now - 1),
+            ),
+        )
+        val trimmed = MethodCodec.trim(state, now)
+        assertNull(trimmed.adHoc)
+        assertEquals(listOf("b"), trimmed.passes.map { it.packageName })
+        assertEquals(listOf("vigente"), trimmed.pauses.map { it.packageName })
+        val running = state.copy(adHoc = AdHocBlock("Sigue", BlockMode.FOCUS, now - 100, now + 100))
+        assertEquals("Sigue", MethodCodec.trim(running, now).adHoc?.label)
+    }
+
     @Test
     fun `el recorte quita lo mas antiguo`() {
         val many = (1..(MethodState.MAX_ENTRIES + 10)).map { DistractionEntry("$it", it.toLong(), "a") }

@@ -42,17 +42,21 @@ import kotlinx.coroutines.delay
 @Composable
 fun TaskChallengeScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var task by rememberSaveable { mutableStateOf("") }
+    var draftTask by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(ChallengeKind.BEAT_TIME) }
-    var prompt by rememberSaveable { mutableStateOf("") }
+    var draftPrompt by rememberSaveable { mutableStateOf("") }
     var insight by rememberSaveable { mutableStateOf("") }
-    var running by rememberSaveable { mutableStateOf<String?>(null) }
-    var startedAt by rememberSaveable { mutableLongStateOf(0L) }
     var elapsed by remember { mutableLongStateOf(0L) }
 
-    LaunchedEffect(running) {
+    // El reto en marcha vive en el almacén. Antes vivía en la pantalla y se
+    // perdía al salir de ella, justo cuando el usuario se iba a hacer la tarea.
+    val running = state.activeChallenge
+    val task = running?.task ?: draftTask
+    val prompt = running?.prompt ?: draftPrompt
+
+    LaunchedEffect(running?.id) {
         while (running != null) {
-            elapsed = System.currentTimeMillis() - startedAt
+            elapsed = System.currentTimeMillis() - running.startedAt
             delay(1_000)
         }
     }
@@ -74,8 +78,8 @@ fun TaskChallengeScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMod
                         verticalArrangement = Arrangement.spacedBy(MomentumDesign.Spacing.compact)
                     ) {
                         MethodTextField(
-                            value = task,
-                            onValueChange = { task = it.take(80) },
+                            value = draftTask,
+                            onValueChange = { draftTask = it.take(80) },
                             label = stringResource(R.string.method_challenge_task),
                             placeholder = stringResource(R.string.method_challenge_task_hint),
                             singleLine = true
@@ -87,8 +91,8 @@ fun TaskChallengeScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMod
                             onToggle = { kind = it }
                         )
                         MethodTextField(
-                            value = prompt,
-                            onValueChange = { prompt = it.take(160) },
+                            value = draftPrompt,
+                            onValueChange = { draftPrompt = it.take(160) },
                             label = stringResource(MethodLabels.challengeHint(kind)),
                             singleLine = false,
                             minLines = 2
@@ -102,11 +106,17 @@ fun TaskChallengeScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMod
                         }
                         MomentumButton(
                             onClick = {
-                                startedAt = System.currentTimeMillis()
                                 elapsed = 0
-                                running = MethodStore.newId()
+                                val challenge = TaskChallenge(
+                                    id = MethodStore.newId(),
+                                    task = draftTask.trim(),
+                                    kind = kind,
+                                    prompt = draftPrompt.trim(),
+                                    startedAt = System.currentTimeMillis(),
+                                )
+                                viewModel.update { it.copy(activeChallenge = challenge) }
                             },
-                            enabled = task.isNotBlank(),
+                            enabled = draftTask.isNotBlank(),
                             size = ButtonSize.Large,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(stringResource(R.string.method_challenge_start)) }
@@ -137,31 +147,23 @@ fun TaskChallengeScreen(onBack: () -> Unit, viewModel: MethodViewModel = viewMod
                         )
                         MomentumButton(
                             onClick = {
-                                val id = running ?: return@MomentumButton
-                                val duration = System.currentTimeMillis() - startedAt
+                                val done = running.copy(
+                                    durationMs = System.currentTimeMillis() - running.startedAt,
+                                    insight = insight.trim().ifEmpty { null },
+                                )
                                 viewModel.update { s ->
-                                    s.copy(
-                                        challenges = listOf(
-                                            TaskChallenge(
-                                                id = id,
-                                                task = task.trim(),
-                                                kind = kind,
-                                                prompt = prompt.trim(),
-                                                startedAt = startedAt,
-                                                durationMs = duration,
-                                                insight = insight.trim().ifEmpty { null },
-                                            )
-                                        ) + s.challenges
-                                    )
+                                    // Se comprueba contra el guardado: dos toques
+                                    // rápidos no deben apuntar el reto dos veces.
+                                    if (s.activeChallenge?.id != done.id) s
+                                    else s.copy(activeChallenge = null, challenges = listOf(done) + s.challenges)
                                 }
-                                running = null
                                 insight = ""
                             },
                             size = ButtonSize.Large,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(stringResource(R.string.method_challenge_finish)) }
                         MomentumButton(
-                            onClick = { running = null },
+                            onClick = { viewModel.update { it.copy(activeChallenge = null) } },
                             style = ButtonStyle.Text,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(stringResource(R.string.method_cancel)) }

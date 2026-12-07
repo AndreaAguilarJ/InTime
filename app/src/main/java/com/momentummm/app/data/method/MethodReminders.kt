@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,16 +21,12 @@ import kotlinx.coroutines.launch
 
 /**
  * Avisos del método: la revisión semanal, el ritual de la mañana, dejar el
- * teléfono fuera del cuarto, el fin de la pausa de 10 minutos, el plazo de un
- * pacto y el inicio de cada bloque de la semana.
+ * teléfono fuera del cuarto, el plazo de un pacto y el inicio de cada bloque.
  *
- * Son disparadores externos que el usuario eligió y que le sirven a él: el
- * libro no pide silenciarlo todo, pide quedarse solo con los avisos que te
- * acercan a lo que planeaste.
- *
- * Se usan alarmas inexactas (`setAndAllowWhileIdle`): un aviso de revisión o de
- * ritual no necesita llegar al segundo y así no hace falta el permiso de
- * alarmas exactas.
+ * Son señales que el usuario eligió y que le sirven a él. Por esa misma regla
+ * NO hay aviso al terminar la pausa de 10 minutos: «ya puedes abrir Instagram»
+ * es justo la señal que empuja de vuelta a la app, y llegaba incluso a quien
+ * había decidido no abrirla.
  */
 object MethodReminders {
 
@@ -39,19 +36,15 @@ object MethodReminders {
     const val ACTION_WEEKLY_REVIEW = "com.momentummm.app.method.WEEKLY_REVIEW"
     const val ACTION_RITUAL = "com.momentummm.app.method.RITUAL"
     const val ACTION_BEDROOM = "com.momentummm.app.method.BEDROOM"
-    const val ACTION_PAUSE_READY = "com.momentummm.app.method.PAUSE_READY"
     const val ACTION_PACT_DUE = "com.momentummm.app.method.PACT_DUE"
     const val ACTION_BLOCK_START = "com.momentummm.app.method.BLOCK_START"
 
-    const val EXTRA_APP_NAME = "app_name"
-    const val EXTRA_PACT_TASK = "pact_task"
     const val EXTRA_BLOCK_LABEL = "block_label"
 
     // Rango propio de ids: ver NotificationIdUniquenessTest.
     const val NOTIFICATION_ID_REVIEW = 9700
     const val NOTIFICATION_ID_RITUAL = 9701
     const val NOTIFICATION_ID_BEDROOM = 9702
-    const val NOTIFICATION_ID_PAUSE = 9703
     const val NOTIFICATION_ID_PACT = 9704
     const val NOTIFICATION_ID_BLOCK = 9705
 
@@ -59,14 +52,20 @@ object MethodReminders {
     private const val REQ_RITUAL = 9711
     private const val REQ_BEDROOM = 9712
     private const val REQ_BLOCK = 9713
-    private const val REQ_PAUSE_BASE = 9800
-    private const val REQ_PACT_BASE = 9900
+    // Una sola alarma para el pacto que vence antes. Antes había una por pacto
+    // con un código sacado de un hash: dos pactos podían compartir código y el
+    // segundo borraba la alarma del primero.
+    private const val REQ_PACT = 9714
 
     /** Reprograma todos los avisos a partir del estado. Idempotente. */
     fun rescheduleAll(context: Context, state: MethodState, now: Long = System.currentTimeMillis()) {
         val r = state.reminders
+        // La revisión viene encendida por defecto, pero solo tiene sentido para
+        // quien ya usa el método: sin esto, cualquier usuario de Momentum
+        // habría recibido cada domingo un aviso de una función que nunca abrió.
+        val reviewOn = r.weeklyReviewEnabled && MethodSetup.isStarted(state)
         setOrCancel(context, ACTION_WEEKLY_REVIEW, REQ_REVIEW,
-            if (r.weeklyReviewEnabled) ReminderTimes.nextWeekly(r.weeklyReviewDay, r.weeklyReviewMinute, now) else null)
+            if (reviewOn) ReminderTimes.nextWeekly(r.weeklyReviewDay, r.weeklyReviewMinute, now) else null)
         setOrCancel(context, ACTION_RITUAL, REQ_RITUAL,
             if (r.ritualEnabled) ReminderTimes.nextDaily(r.ritualMinute, now) else null)
         setOrCancel(context, ACTION_BEDROOM, REQ_BEDROOM,
@@ -77,18 +76,7 @@ object MethodReminders {
             putExtra(EXTRA_BLOCK_LABEL, next?.first?.label)
         }
 
-        state.pacts.filter { it.status == PactStatus.ACTIVE }.forEach { pact ->
-            setOrCancel(context, ACTION_PACT_DUE, REQ_PACT_BASE + (pact.id.hashCode() and 0x3F),
-                pact.deadlineAt.coerceAtLeast(now + 60_000L)) {
-                putExtra(EXTRA_PACT_TASK, pact.task)
-            }
-        }
-    }
-
-    fun schedulePauseReady(context: Context, packageName: String, appName: String, at: Long) {
-        setOrCancel(context, ACTION_PAUSE_READY, REQ_PAUSE_BASE + (packageName.hashCode() and 0x3F), at) {
-            putExtra(EXTRA_APP_NAME, appName)
-        }
+        setOrCancel(context, ACTION_PACT_DUE, REQ_PACT, PactRules.nextDeadline(state.pacts, now))
     }
 
     private fun setOrCancel(
@@ -107,11 +95,32 @@ object MethodReminders {
             context, requestCode, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        runCatching {
-            if (at == null) alarm.cancel(pending)
-            else alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-        }.onFailure { Log.w(TAG, "No se pudo programar $action", it) }
+        if (at == null) {
+            runCatching { alarm.cancel(pending) }
+            return
+        }
+        // Exacta si el sistema lo permite: «Empieza tu bloque de foco» media
+        // hora tarde ya no sirve. Sin permiso, una aproximada es mejor que nada.
+        try {
+            if (canScheduleExact(alarm)) {
+                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            } else {
+                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            }
+        } catch (e: SecurityException) {
+            runCatching { alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
+                .onFailure { Log.w(TAG, "No se pudo programar $action", it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "No se pudo programar $action", e)
+        }
     }
+
+    private fun canScheduleExact(alarm: AlarmManager): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { alarm.canScheduleExactAlarms() }.getOrDefault(false)
+        } else {
+            true
+        }
 
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -158,21 +167,26 @@ class MethodReminderReceiver : BroadcastReceiver() {
     private suspend fun handle(context: Context, intent: Intent) {
         val store = MethodStore.get(context)
         val state = store.current()
+        val now = System.currentTimeMillis()
         when (intent.action) {
-            MethodReminders.ACTION_WEEKLY_REVIEW -> MethodReminders.show(
-                context, MethodReminders.NOTIFICATION_ID_REVIEW,
-                context.getString(R.string.method_notif_review_title),
-                context.getString(R.string.method_notif_review_text),
-                NotificationRoutes.METHOD_REVIEW
-            )
-            MethodReminders.ACTION_RITUAL -> {
-                val mantra = state.mantras.randomOrNull()
+            MethodReminders.ACTION_WEEKLY_REVIEW -> if (MethodSetup.isStarted(state)) {
                 MethodReminders.show(
-                    context, MethodReminders.NOTIFICATION_ID_RITUAL,
-                    state.identity.ifBlank { context.getString(R.string.method_notif_ritual_title) },
-                    mantra ?: context.getString(R.string.method_notif_ritual_text),
-                    NotificationRoutes.METHOD_RITUAL
+                    context, MethodReminders.NOTIFICATION_ID_REVIEW,
+                    context.getString(R.string.method_notif_review_title),
+                    context.getString(R.string.method_notif_review_text),
+                    NotificationRoutes.METHOD_REVIEW
                 )
+            }
+            MethodReminders.ACTION_RITUAL -> {
+                // Si ya lo hizo hoy, avisar sería ruido.
+                if (java.time.LocalDate.now().toString() !in state.ritualDays) {
+                    MethodReminders.show(
+                        context, MethodReminders.NOTIFICATION_ID_RITUAL,
+                        state.identity.ifBlank { context.getString(R.string.method_notif_ritual_title) },
+                        state.mantras.randomOrNull() ?: context.getString(R.string.method_notif_ritual_text),
+                        NotificationRoutes.METHOD_RITUAL
+                    )
+                }
             }
             MethodReminders.ACTION_BEDROOM -> MethodReminders.show(
                 context, MethodReminders.NOTIFICATION_ID_BEDROOM,
@@ -180,29 +194,23 @@ class MethodReminderReceiver : BroadcastReceiver() {
                 context.getString(R.string.method_notif_bedroom_text),
                 NotificationRoutes.METHOD_LIFE
             )
-            MethodReminders.ACTION_PAUSE_READY -> {
-                val app = intent.getStringExtra(MethodReminders.EXTRA_APP_NAME).orEmpty()
-                MethodReminders.show(
-                    context, MethodReminders.NOTIFICATION_ID_PAUSE,
-                    context.getString(R.string.method_notif_pause_title),
-                    context.getString(R.string.method_notif_pause_text, app),
-                    NotificationRoutes.METHOD_LOG
-                )
-            }
             MethodReminders.ACTION_PACT_DUE -> {
-                val task = intent.getStringExtra(MethodReminders.EXTRA_PACT_TASK).orEmpty()
-                if (PactRules.due(state.pacts, System.currentTimeMillis() + 60_000L).isNotEmpty()) {
+                // El texto sale del estado, no del aviso: así habla del pacto
+                // que de verdad venció aunque el usuario haya cambiado otros.
+                val due = PactRules.due(state.pacts, now + 60_000L).minByOrNull { it.deadlineAt }
+                if (due != null) {
                     MethodReminders.show(
                         context, MethodReminders.NOTIFICATION_ID_PACT,
                         context.getString(R.string.method_notif_pact_title),
-                        context.getString(R.string.method_notif_pact_text, task),
+                        context.getString(R.string.method_notif_pact_text, due.task),
                         NotificationRoutes.METHOD_PACTS
                     )
                 }
             }
             MethodReminders.ACTION_BLOCK_START -> {
                 val label = intent.getStringExtra(MethodReminders.EXTRA_BLOCK_LABEL).orEmpty()
-                if (label.isNotBlank()) {
+                // El bloque pudo borrarse después de programar el aviso.
+                if (label.isNotBlank() && state.blocks.any { it.label == label }) {
                     MethodReminders.show(
                         context, MethodReminders.NOTIFICATION_ID_BLOCK,
                         context.getString(R.string.method_notif_block_title, label),
@@ -214,6 +222,6 @@ class MethodReminderReceiver : BroadcastReceiver() {
         }
         // Las recurrentes se reprograman después de avisar (con margen para no
         // volver a caer en el mismo minuto).
-        MethodReminders.rescheduleAll(context, state, System.currentTimeMillis() + 60_000L)
+        MethodReminders.rescheduleAll(context, state, now + 60_000L)
     }
 }
